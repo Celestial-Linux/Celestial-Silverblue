@@ -655,6 +655,48 @@
         "repo_gpgcheck": "0"
       }
     },
+    "copr:copr.fedorainfracloud.org:celestelove:hyprland-tiny-liquid-glass": {
+      "copr": {
+        "additional_repos": [
+          "copr://lionheartp/Hyprland"
+        ],
+        "runtime_dependencies": "",
+        "sources": {
+          "hyprland-tiny-liquid-glass": {
+            "source": {
+              "clone_url": "https://github.com/KernelFreeze/hyprland-tiny-liquid-glass.git",
+              "committish": "main",
+              "source_build_method": "rpkg",
+              "spec": "hyprland-tiny-liquid-glass.spec",
+              "subdirectory": "",
+              "type": "git"
+            },
+            "source_type": "scm"
+          }
+        }
+      },
+      "file": "copr-celestelove-hyprland-tiny-liquid-glass.repo",
+      "gpgkey_sha256": {
+        "https://download.copr.fedorainfracloud.org/results/celestelove/hyprland-tiny-liquid-glass/pubkey.gpg": "35be65d5d189fee49d7d07968d23ae33801f6105b37f199ef3a0075ee06b748f"
+      },
+      "packages": {
+        "hyprland-tiny-liquid-glass.x86_64": {
+          "buildtime": "1796242842",
+          "evr": "0.1.0-3.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/celestelove/hyprland-tiny-liquid-glass/fedora-45-x86_64/Packages/h/hyprland-tiny-liquid-glass-0.1.0-3.fc45.x86_64.rpm",
+          "size": "166142",
+          "sourcerpm": "hyprland-tiny-liquid-glass-0.1.0-3.fc45.src.rpm"
+        }
+      },
+      "settings": {
+        "baseurl": "https://download.copr.fedorainfracloud.org/results/celestelove/hyprland-tiny-liquid-glass/fedora-$releasever-$basearch/",
+        "enabled": "1",
+        "gpgcheck": "1",
+        "gpgkey": "https://download.copr.fedorainfracloud.org/results/celestelove/hyprland-tiny-liquid-glass/pubkey.gpg",
+        "includepkgs": "hyprland-tiny-liquid-glass",
+        "repo_gpgcheck": "0"
+      }
+    },
     "copr:copr.fedorainfracloud.org:celestelove:libcava": {
       "copr": {
         "additional_repos": [],

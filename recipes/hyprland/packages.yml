@@ -13,6 +13,7 @@ modules:
             - copr-lihaohong-yazi.repo
             - copr-atim-starship.repo
             - copr-celestelove-lidm.repo
+            - copr-celestelove-hyprland-tiny-liquid-glass.repo
     remove:
         packages:
             - dunst
@@ -39,6 +40,8 @@ modules:
             - hyprshot
             - hyprsunset
             - hyprland-guiutils
+            # Built against the exact Hyprland above, which it requires
+            - hyprland-tiny-liquid-glass
 
             # Session manager
             - greetd
