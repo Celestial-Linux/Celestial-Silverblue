@@ -1,11 +1,5 @@
 {
   "external_rpms": {
-    "https://github.com/acceleration3/linux-subsystem-windows/releases/download/v0.3.5/lsw-0.3.5-1.fc45.x86_64.rpm": {
-      "latest_tag": "v0.3.5",
-      "pinned_sha256": "d7e1be9a4c32f98a3e2b5ee5309cbed3fcef002d2e69cead49eca8006d5dbd0b",
-      "pinned_tag": "v0.3.5",
-      "published_matches_pin": true
-    },
     "https://github.com/muesli/deckmaster/releases/download/v0.9.0/deckmaster_0.9.0_linux_amd64.rpm": {
       "latest_tag": "v0.9.0",
       "pinned_sha256": "b7ef5a830afc806053bc34e2a308e1adf83a31ac3f229a5585c58a7709b9c941",
