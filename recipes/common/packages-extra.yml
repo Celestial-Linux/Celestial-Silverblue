@@ -1,10 +1,19 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
 modules:
+  # chatgpt.repo checks its metadata against a key OpenAI ships only inside the
+  # RPM, so the vendored key must be in /etc before dnf reads that repo.
+  - type: files
+    files:
+      - source: system/etc/pki/rpm-gpg
+        destination: /etc/pki/rpm-gpg
+
   - type: dnf
     repos:
       files:
         - copr-atim-starship.repo
         - tailscale.repo
+        - copr-amazingakai-claude.repo
+        - chatgpt.repo
     install:
       packages:
         - google-roboto-fonts
@@ -20,6 +29,10 @@ modules:
         - ripgrep
         - git-lfs
         - git-delta
+
+        # Desktop AI clients
+        - claude-desktop
+        - chatgpt
 
         # krun runtime for Podman: containers as libkrun microVMs (needs /dev/kvm)
         - crun-krun

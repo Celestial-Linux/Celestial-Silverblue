@@ -1,0 +1,17 @@
+# Vendored from /etc/yum.repos.d/chatgpt.repo in OpenAI's chatgpt RPM so the
+# package allowlist below is applied. The file name must stay chatgpt.repo:
+# the RPM marks its copy %config(noreplace), so rpm keeps this one in place
+# and writes OpenAI's version to chatgpt.repo.rpmnew.
+#
+# OpenAI does not publish the signing key over HTTPS; it only ships inside the
+# RPM. The vendored copy lives in files/system/etc/pki/rpm-gpg/ and is copied
+# into the image before the dnf module that installs ChatGPT runs.
+[openai-chatgpt]
+name=ChatGPT
+baseurl=https://persistent.oaistatic.com/codex-app-prod/linux/rpm/$basearch
+enabled=1
+type=rpm-md
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc
+includepkgs=chatgpt
