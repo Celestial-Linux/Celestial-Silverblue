@@ -5,6 +5,9 @@ on:
               "00 06 * * *" # build at 06:00 UTC every day
               # (20 minutes after last ublue images start building)
     push:
+        branches-ignore:
+            # Proposals waiting for a maintainer; see supply-chain.yml.
+            - "supply-chain/**"
         paths-ignore: # don't rebuild if only documentation has changed
             - "**.md"
             - ".github/supply-chain/**" # lock updates do not change the image

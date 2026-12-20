@@ -48,4 +48,6 @@ Swap `recipe-silverblue.yml` for any other recipe file (e.g. `recipe-hyprland.ym
 
 ## CI/CD
 
-GitHub Actions workflow (`.github/workflows/build.yml`) builds images daily at 06:00 UTC, on push, and on manual dispatch. It runs a matrix of recipe builds using `blue-build/github-action@v1.11`, signs images with Cosign, and injects the kernel signing key from the `KERNEL_PRIVKEY` secret. Only some variants are active in CI at any given time (others are commented out in the matrix).
+GitHub Actions workflow (`.github/workflows/build.yml`) builds images daily at 06:00 UTC, on push, and on manual dispatch. It runs a matrix of recipe builds using `blue-build/github-action` (pinned by SHA and kept current by the supply-chain workflow), signs images with Cosign, and injects the kernel signing key from the `KERNEL_PRIVKEY` secret. Only some variants are active in CI at any given time (others are commented out in the matrix).
+
+`.github/workflows/supply-chain.yml` runs daily at 04:00 UTC: it bumps the pinned upstream RPMs and action SHAs, audits third-party repos against `.github/supply-chain/lock.json`, has Claude review the result, and pushes it to `main` or opens a `supply-chain` issue. See `.github/supply-chain/README.md`. After adding or changing a `.repo` file, run `audit.py update` so the lock includes it.

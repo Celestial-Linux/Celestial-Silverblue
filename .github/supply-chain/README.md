@@ -28,7 +28,14 @@ COPR project changes (external repos, runtime dependencies, the git URL or
 ref each package is built from), new, removed, upgraded or rebuilt packages,
 and for each new or changed RPM its scriptlets, setuid/setgid files, file
 capabilities and files outside `/usr`. It also confirms that upstream release
-assets still match their pinned hashes and reports newer releases.
+assets still match their pinned hashes, reports newer releases and inspects
+newly pinned RPMs the same way.
+
+Some changes are critical and always go to a maintainer, whatever the review
+says: a signing key that changed, COPR `additional_repos` or
+`runtime_dependencies` that changed, a package built from a different
+repository or spec, and an upstream file that no longer matches its pin.
+`audit.py check --findings` writes them to a JSON file.
 
 `audit.py` needs dnf5, so run it in a Fedora container:
 
@@ -38,17 +45,54 @@ podman run --rm --security-opt label=disable -v "$PWD":/repo -w /repo \
   bash -c 'dnf -yq install python3 && python3 .github/supply-chain/audit.py check'
 ```
 
-## Weekly review
+## Pinned dependencies
 
-1. `.github/workflows/supply-chain-audit.yml` runs every Monday. If anything
-   changed, it pushes the new lock to the `supply-chain/lock-update` branch
-   and opens (or updates) an issue labelled `supply-chain` with the report.
-2. A scheduled Claude Code routine reviews that issue: it reads the upstream
-   changes behind each update and comments with a verdict. It never merges or
-   edits the lock.
-3. A maintainer approves by opening and merging a PR from
-   `supply-chain/lock-update`, then closes the issue.
+`update_deps.py` moves the pins this repo controls to their latest releases:
+the upstream RPMs in `files/scripts/external-rpms.txt` (recomputing each
+SHA-256 and checking it against the digest GitHub publishes) and every action
+in `.github/workflows/`, pinned to a commit SHA with the tag as a comment.
+Releases younger than three days are skipped. Fedora repos and COPRs are not
+pinned: the build installs whatever they publish, and the audit tracks them.
+
+## Daily run
+
+`.github/workflows/supply-chain.yml` runs every day at 04:00 UTC, two hours
+before the image build:
+
+1. It runs `update_deps.py`, then `audit.py check`, and turns the result
+   (pin updates plus the new lock) into a single patch. If nothing changed,
+   the run ends there.
+2. Claude reviews the patch and the audit report in a read-only job, using
+   `review-prompt.md`. It can read files and fetch public pages, nothing
+   else, and returns a verdict: `approve` or `flag`.
+3. If the verdict is `approve`, there are no critical findings and no review
+   issue is open, the workflow commits the patch to `main` and pushes it.
+   Changes to `files/` start the image build.
+4. Otherwise it pushes the commit to `supply-chain/pending` and opens (or
+   updates) an issue labelled `supply-chain` with the critical findings, the
+   review and the report. Closing the issue as completed pushes that commit
+   to `main`. Closing it as not planned leaves `main` alone; the next run
+   proposes the same change again until its cause is fixed (the package or
+   source dropped, or the pin reverted).
+
+A run whose review fails or returns no verdict fails, so a silent run always
+means the change was reviewed and committed, or that nothing changed. While an
+issue is open the run skips the review if the proposal is identical to the one
+in the issue.
+
+The workflow needs two repository secrets: `CLAUDE_CODE_OAUTH_TOKEN` for the
+review (create it with `claude setup-token`) and `AUTOMATION_TOKEN`, a
+fine-grained personal access token for this repository with Contents and
+Workflows write access. `GITHUB_TOKEN` cannot push changes to workflow files,
+and its pushes do not start other workflows.
+
+## Adding a source
 
 When adding a package from a new source, add the repo file with an
 `includepkgs=` allowlist, reference it from a recipe, and run
-`audit.py update` so the new source starts from a reviewed state.
+`audit.py update` so the new source starts from a reviewed state. If the
+vendor ships its signing key only inside its RPM, put the key under
+`files/system/etc/pki/rpm-gpg/`, point `gpgkey=` at it with a `file:///etc/...`
+URL, and copy it into the image before the dnf module that uses the repo
+(see `recipes/common/packages-extra.yml`). The audit reads such keys from
+`files/system/`.

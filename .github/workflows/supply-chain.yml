@@ -1,0 +1,337 @@
+# Keeps pinned dependencies current and reviews every third-party change
+# before it reaches main. See .github/supply-chain/README.md.
+#
+# Secrets:
+#   CLAUDE_CODE_OAUTH_TOKEN  runs the reviewer (`claude setup-token`)
+#   AUTOMATION_TOKEN         fine-grained PAT for this repo with Contents and
+#                            Workflows write: GITHUB_TOKEN cannot push changes
+#                            under .github/workflows/, and its pushes do not
+#                            start the image build
+name: supply-chain
+on:
+    schedule:
+        - cron: "0 4 * * *" # daily, two hours before the image build
+    workflow_dispatch:
+    issues:
+        types: [closed] # closing a review issue as completed accepts it
+permissions: {}
+concurrency:
+    group: supply-chain
+    cancel-in-progress: false
+env:
+    PENDING_BRANCH: supply-chain/pending
+jobs:
+    propose:
+        name: Update pins and audit third-party sources
+        if: github.event_name != 'issues'
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        container: registry.fedoraproject.org/fedora:latest
+        permissions:
+            contents: read
+            issues: read # find an open review issue with the same proposal
+        outputs:
+            next: ${{ steps.proposal.outputs.next }}
+            critical: ${{ steps.proposal.outputs.critical }}
+            issue: ${{ steps.proposal.outputs.issue }}
+            fingerprint: ${{ steps.proposal.outputs.fingerprint }}
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GITHUB_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+            # Relative to the workspace: in a container job the github.* and
+            # runner.* paths name the host, not the container. Untracked, so
+            # git diff leaves it out of the proposal.
+            OUT: proposal-out
+        steps:
+            - name: Install tools
+              run: dnf -y install git gh jq python3
+
+            - name: Checkout repo
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Update pinned dependencies
+              run: |
+                  mkdir -p "$OUT"
+                  python3 .github/supply-chain/update_deps.py --summary "$OUT/updates.md"
+
+            - name: Audit third-party sources
+              run: |
+                  set +e
+                  python3 .github/supply-chain/audit.py check --report "$OUT/report.md" \
+                      --new-lock "$OUT/lock.json" --findings "$OUT/findings.json"
+                  code=$?
+                  set -e
+                  case "$code" in 0 | 2) ;; *) exit "$code" ;; esac
+                  touch "$OUT/report.md"
+
+            - name: Build the proposal
+              id: proposal
+              run: |
+                  git config --global --add safe.directory "$GITHUB_WORKSPACE"
+                  if [ -f "$OUT/lock.json" ]; then
+                      cp "$OUT/lock.json" .github/supply-chain/lock.json
+                  fi
+                  git diff --binary >"$OUT/proposal.patch"
+                  echo "critical=$(jq '.critical | length' "$OUT/findings.json")" >>"$GITHUB_OUTPUT"
+                  if [ ! -s "$OUT/proposal.patch" ]; then
+                      echo "Nothing changed."
+                      echo "next=none" >>"$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+                  fingerprint=$(sha256sum "$OUT/proposal.patch" | cut -c1-64)
+                  echo "fingerprint=$fingerprint" >>"$GITHUB_OUTPUT"
+                  issue=$(gh issue list --label supply-chain --state open --limit 1 --json number -q '.[0].number')
+                  echo "issue=$issue" >>"$GITHUB_OUTPUT"
+                  # A maintainer already has this exact proposal in front of
+                  # them; reviewing it again would only cost tokens.
+                  if [ -n "$issue" ] && gh issue view "$issue" --json body -q .body |
+                      grep -qF "supply-chain-fingerprint: $fingerprint"; then
+                      echo "Issue #$issue already covers this proposal."
+                      echo "next=none" >>"$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+                  echo "next=review" >>"$GITHUB_OUTPUT"
+
+            - name: Upload the proposal
+              if: steps.proposal.outputs.next == 'review'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: proposal
+                  path: proposal-out
+
+    review:
+        name: Review the proposal with Claude
+        needs: propose
+        if: needs.propose.outputs.next == 'review'
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        # Read-only on purpose: the reviewer reads untrusted upstream text, so
+        # its only output is the verdict. The apply job does every write.
+        permissions:
+            contents: read
+        env:
+            CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        steps:
+            - name: Checkout repo
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Download the proposal
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: proposal
+                  path: .supply-chain-review
+
+            - name: Apply the proposal so the reviewer sees the result
+              run: git apply .supply-chain-review/proposal.patch
+
+            - name: Load the prompt
+              id: prompt
+              run: |
+                  {
+                      echo "text<<PROMPT_EOF"
+                      cat .github/supply-chain/review-prompt.md
+                      echo "PROMPT_EOF"
+                  } >>"$GITHUB_OUTPUT"
+
+            - name: Review
+              id: review
+              uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+              with:
+                  claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+                  github_token: ${{ github.token }}
+                  prompt: ${{ steps.prompt.outputs.text }}
+                  # Default permission mode denies every tool not listed. No
+                  # Bash, so the reviewer cannot read the environment; the
+                  # Read denials keep it away from /proc and from the runner
+                  # files outside the checkout (step scripts, tool configs).
+                  claude_args: >-
+                      --model claude-sonnet-5-5
+                      --max-turns 80
+                      --permission-mode default
+                      --allowedTools Read,Glob,Grep,WebFetch
+                      --disallowedTools Bash,Edit,Write,NotebookEdit,Read(//proc/**),Read(//sys/**),Read(//root/**),Read(//tmp/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.claude/**),Read(//home/runner/.config/**)
+                      --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["approve","flag"]},"summary":{"type":"string"},"review":{"type":"string"}},"required":["verdict","summary","review"],"additionalProperties":false}'
+
+            - name: Save the verdict
+              env:
+                  VERDICT: ${{ steps.review.outputs.structured_output }}
+              run: |
+                  mkdir -p "$RUNNER_TEMP/verdict"
+                  # An empty or malformed verdict fails the run instead of
+                  # passing silently.
+                  printf '%s' "$VERDICT" | jq -e '.verdict == "approve" or .verdict == "flag"' >/dev/null
+                  printf '%s' "$VERDICT" >"$RUNNER_TEMP/verdict/verdict.json"
+
+            - name: Upload the verdict
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: verdict
+                  path: ${{ runner.temp }}/verdict
+
+    apply:
+        name: Commit the proposal or ask a maintainer
+        needs: [propose, review]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read # pushes use AUTOMATION_TOKEN
+            issues: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+            CRITICAL: ${{ needs.propose.outputs.critical }}
+            ISSUE: ${{ needs.propose.outputs.issue }}
+            FINGERPRINT: ${{ needs.propose.outputs.fingerprint }}
+            RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        steps:
+            - name: Checkout repo
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  token: ${{ secrets.AUTOMATION_TOKEN }}
+
+            - name: Download the proposal and verdict
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  path: ${{ runner.temp }}/in
+
+            - name: Commit the proposal
+              run: |
+                  in="$RUNNER_TEMP/in"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git apply --index "$in/proposal/proposal.patch"
+                  {
+                      echo "chore(supply-chain): update pins and reviewed lock"
+                      echo
+                      jq -r .summary "$in/verdict/verdict.json"
+                      echo
+                      cat "$in/proposal/updates.md"
+                      echo "Run: $RUN_URL"
+                  } >"$RUNNER_TEMP/message.txt"
+                  git commit -q -F "$RUNNER_TEMP/message.txt"
+
+            - name: Push to main
+              id: push
+              run: |
+                  verdict=$(jq -r .verdict "$RUNNER_TEMP/in/verdict/verdict.json")
+                  # While a review issue is open, the maintainer decides:
+                  # a later approval must not slip past an earlier flag.
+                  if [ "$verdict" = approve ] && [ "$CRITICAL" = 0 ] && [ -z "$ISSUE" ]; then
+                      git push origin HEAD:main
+                      echo "pushed=true" >>"$GITHUB_OUTPUT"
+                  else
+                      echo "Needs a maintainer: verdict=$verdict critical=$CRITICAL open_issue=${ISSUE:-none}"
+                      echo "pushed=false" >>"$GITHUB_OUTPUT"
+                  fi
+
+            - name: Open or update the review issue
+              if: steps.push.outputs.pushed == 'false'
+              run: |
+                  in="$RUNNER_TEMP/in"
+                  git push --force origin "HEAD:refs/heads/$PENDING_BRANCH"
+                  commit=$(git rev-parse HEAD)
+                  {
+                      echo "<!-- supply-chain-fingerprint: $FINGERPRINT -->"
+                      echo "<!-- supply-chain-pending: $commit -->"
+                      echo "The daily supply-chain run needs a maintainer before this change reaches main."
+                      echo
+                      echo "- **Accept**: close this issue as completed. The workflow then pushes commit \`$commit\` from \`$PENDING_BRANCH\` to main."
+                      echo "- **Reject**: close it as not planned and fix the cause (drop the package or source, or revert the pin). Until then the next run proposes the same change again."
+                      echo
+                      echo "Run: $RUN_URL"
+                      if [ "$CRITICAL" != 0 ]; then
+                          echo
+                          echo "## Critical findings"
+                          echo
+                          echo "These always need a maintainer, whatever the review says."
+                          echo
+                          jq -r '.critical[] | "- " + .' "$in/proposal/findings.json"
+                      fi
+                      echo
+                      echo "## Review: $(jq -r .verdict "$in/verdict/verdict.json")"
+                      echo
+                      jq -r .summary "$in/verdict/verdict.json"
+                      echo
+                      jq -r .review "$in/verdict/verdict.json" | head -c 25000
+                      echo
+                      echo "<details><summary>Pin updates</summary>"
+                      echo
+                      cat "$in/proposal/updates.md"
+                      echo
+                      echo "</details>"
+                      echo
+                      echo "<details><summary>Audit report</summary>"
+                      echo
+                      head -c 25000 "$in/proposal/report.md"
+                      echo
+                      echo "</details>"
+                  } >"$RUNNER_TEMP/body.md"
+                  gh label create supply-chain --color B60205 \
+                      --description "Third-party changes waiting for a maintainer" --force
+                  if [ -n "$ISSUE" ]; then
+                      gh issue edit "$ISSUE" --body-file "$RUNNER_TEMP/body.md"
+                      gh issue comment "$ISSUE" --body "Proposal updated by $RUN_URL."
+                  else
+                      gh issue create --label supply-chain \
+                          --title "Supply-chain review: third-party changes need a maintainer" \
+                          --body-file "$RUNNER_TEMP/body.md"
+                  fi
+
+    accept:
+        name: Apply an accepted proposal
+        if: >-
+            github.event_name == 'issues' &&
+            github.event.issue.state_reason == 'completed' &&
+            contains(github.event.issue.labels.*.name, 'supply-chain')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read # pushes use AUTOMATION_TOKEN
+            issues: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+            NUMBER: ${{ github.event.issue.number }}
+            SENDER: ${{ github.event.sender.login }}
+            BODY: ${{ github.event.issue.body }}
+        steps:
+            - name: Check who closed the issue
+              run: |
+                  permission=$(gh api "repos/$GH_REPO/collaborators/$SENDER/permission" -q .permission)
+                  case "$permission" in
+                      admin | maintain | write) ;;
+                      *)
+                          gh issue comment "$NUMBER" --body "Not applied: @$SENDER cannot push to this repository."
+                          exit 1
+                          ;;
+                  esac
+
+            - name: Checkout repo
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  token: ${{ secrets.AUTOMATION_TOKEN }}
+                  fetch-depth: 0
+
+            - name: Push the accepted commit to main
+              run: |
+                  commit=$(printf '%s' "$BODY" | grep -oE 'supply-chain-pending: [0-9a-f]{40}' | cut -d' ' -f2 || true)
+                  if [ -z "$commit" ]; then
+                      echo "Issue #$NUMBER carries no pending commit; nothing to apply."
+                      exit 0
+                  fi
+                  # The issue body is editable, so only the commit this
+                  # workflow left on the pending branch is accepted.
+                  tip=$(git fetch -q origin "$PENDING_BRANCH" && git rev-parse FETCH_HEAD || true)
+                  if [ "$commit" != "$tip" ]; then
+                      gh issue comment "$NUMBER" --body "Not applied: \`$PENDING_BRANCH\` no longer holds the commit this issue describes. The next daily run will propose the current state."
+                      exit 1
+                  fi
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git cherry-pick "$commit"
+                  git push origin HEAD:main
+                  git push origin --delete "$PENDING_BRANCH"
+                  gh issue comment "$NUMBER" --body "Accepted by @$SENDER and pushed to main as $(git rev-parse HEAD)."

@@ -20,8 +20,16 @@ capabilities, files outside /usr).
 It needs dnf5 and rpm, so run it in a Fedora container:
 
     audit.py check  [--report report.md] [--new-lock lock.new.json]
+                    [--findings findings.json]
                                            exit 0 if unchanged, 2 if changed
     audit.py update                        rewrite lock.json from the sources
+
+--findings writes {"changed": bool, "critical": [...]}, where "critical"
+lists the changes that must reach a human whatever an automated review says
+(see CRITICAL in diff()).
+
+Set GITHUB_TOKEN to authenticate GitHub API calls; anonymous calls are
+limited to 60 an hour per IP, which shared CI runners exhaust.
 """
 
 import argparse
@@ -49,10 +57,24 @@ TRACKED_REPO_KEYS = (
     "gpgkey", "includepkgs", "excludepkgs", "enabled",
 )
 USER_AGENT = "celestial-linux-supply-chain-audit"
+# Repo files may point gpgkey at a key under /etc that the image gets from
+# files/system (the vendor publishes it nowhere else). The audit container has
+# no such file, so those URLs are read from the overlay instead.
+SYSTEM_OVERLAY = ROOT / "files" / "system"
+
+
+def resolve_key_url(url):
+    if url.startswith("file:///"):
+        return (SYSTEM_OVERLAY / url.removeprefix("file:///")).as_uri()
+    return url
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    headers = {"User-Agent": USER_AGENT}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(resolve_key_url(url), headers=headers)
     with urllib.request.urlopen(req, timeout=60) as resp:
         return resp.read()
 
@@ -92,7 +114,9 @@ def parse_repo_file(name):
 def query_repo(repo_id, repo_file, version, cachedir):
     """Latest build of each package the repo's includepkgs lets through."""
     with tempfile.TemporaryDirectory() as reposdir:
-        Path(reposdir, repo_file).write_bytes((REPO_DIR / repo_file).read_bytes())
+        text = (REPO_DIR / repo_file).read_text()
+        text = re.sub(r"file:///\S+", lambda m: resolve_key_url(m.group(0)), text)
+        Path(reposdir, repo_file).write_text(text)
         out = subprocess.run(
             # -y imports the repo signing keys; skip_if_unavailable=0 makes an
             # unreachable or badly signed repo fail instead of looking empty.
@@ -218,9 +242,34 @@ def inspect_rpm(url):
         }
 
 
+# Build-source fields whose change means a package is built from somewhere
+# else. The committish is left out on purpose: many COPR packages pin it to a
+# commit, so it moves on every ordinary update.
+SOURCE_IDENTITY = ("clone_url", "spec", "subdirectory", "url", "pypi_package_name")
+
+
+def url_set(value):
+    """COPR returns these settings as a list or a whitespace-separated string,
+    and reorders them between calls; only the set of URLs matters."""
+    return set(value.split() if isinstance(value, str) else value or [])
+
+
+def source_identity(src):
+    if not src:
+        return None
+    return (src.get("source_type"),
+            {k: v for k, v in (src.get("source") or {}).items() if k in SOURCE_IDENTITY})
+
+
 def diff(old, new):
-    """Return (findings, packages to inspect) as markdown lines."""
-    lines, to_inspect = [], []
+    """Return (report lines, packages to inspect, critical findings).
+
+    Critical findings are the changes an automated review must never wave
+    through: a new signing key, COPR settings that pull in more repos, a
+    package built from a different repository or spec, and an upstream file
+    that no longer matches its pinned hash.
+    """
+    lines, to_inspect, critical = [], [], []
     if old.get("releasever") != new["releasever"]:
         lines.append(f"- Fedora release changed: {old.get('releasever')} -> {new['releasever']}")
     for repo_id in sorted(set(old.get("repos", {})) | set(new["repos"])):
@@ -238,14 +287,18 @@ def diff(old, new):
                 repo_lines.append(f"- Setting `{key}`: `{o['settings'].get(key)}` -> `{n['settings'].get(key)}`")
         if o["gpgkey_sha256"] != n["gpgkey_sha256"]:
             repo_lines.append("- **Signing key changed** (SHA-256 of the gpgkey file differs)")
+            critical.append(f"`{repo_id}`: signing key changed")
         oc, nc = o.get("copr", {}), n.get("copr", {})
         for key in ("additional_repos", "runtime_dependencies"):
-            if oc.get(key) != nc.get(key):
+            if url_set(oc.get(key)) != url_set(nc.get(key)):
                 repo_lines.append(f"- **COPR `{key}` changed**: `{oc.get(key)}` -> `{nc.get(key)}`")
+                critical.append(f"`{repo_id}`: COPR `{key}` changed")
         for src in sorted(set(oc.get("sources", {})) | set(nc.get("sources", {}))):
             a, b = oc.get("sources", {}).get(src), nc.get("sources", {}).get(src)
             if a != b:
                 repo_lines.append(f"- **Build source for `{src}` changed**:\n  - was: `{json.dumps(a)}`\n  - now: `{json.dumps(b)}`")
+                if a is not None and source_identity(a) != source_identity(b):
+                    critical.append(f"`{repo_id}`: `{src}` is built from a different source")
         for pkg in sorted(set(o["packages"]) | set(n["packages"])):
             a, b = o["packages"].get(pkg), n["packages"].get(pkg)
             if a is None:
@@ -261,19 +314,25 @@ def diff(old, new):
             lines.append(f"\n### `{repo_id}`")
             lines += repo_lines
     ext_lines = []
+    old_ext = old.get("external_rpms", {})
     for url, b in new["external_rpms"].items():
-        a = old.get("external_rpms", {}).get(url)
+        a = old_ext.get(url)
         if not b["published_matches_pin"]:
             ext_lines.append(f"- **Published file no longer matches the pinned hash**: {url}")
+            critical.append(f"published file no longer matches its pinned hash: {url}")
         if b.get("latest_tag") and b.get("pinned_tag") and b["latest_tag"] != b["pinned_tag"]:
             if not a or a.get("latest_tag") != b["latest_tag"]:
                 ext_lines.append(f"- New upstream release {b['latest_tag']} (pinned {b['pinned_tag']}): {url}")
         if a is None:
             ext_lines.append(f"- New pinned RPM: {url}")
+            to_inspect.append(("external-rpms.txt", url.rsplit("/", 1)[-1],
+                               {"evr": b.get("pinned_tag", ""), "location": url}))
+    for url in sorted(set(old_ext) - set(new["external_rpms"])):
+        ext_lines.append(f"- Pinned RPM removed: {url}")
     if ext_lines:
         lines.append("\n### External RPMs")
         lines += ext_lines
-    return lines, to_inspect
+    return lines, to_inspect, critical
 
 
 def render_inspection(repo_id, pkg, meta):
@@ -300,6 +359,8 @@ def main():
     parser.add_argument("--report", type=Path, help="write the markdown report here")
     parser.add_argument("--new-lock", type=Path,
                         help="on changes, write the snapshot the report describes here")
+    parser.add_argument("--findings", type=Path,
+                        help="write the change flag and critical findings here as JSON")
     args = parser.parse_args()
 
     state = snapshot()
@@ -309,11 +370,16 @@ def main():
         return 0
 
     old = json.loads(LOCK.read_text()) if LOCK.exists() else {}
-    lines, to_inspect = diff(old, state)
+    lines, to_inspect, critical = diff(old, state)
+    if args.findings:
+        args.findings.write_text(json.dumps({"changed": bool(lines), "critical": critical}, indent=2) + "\n")
     if not lines:
         print("No changes in third-party sources.")
         return 0
-    report = ["## Supply-chain audit: changes since the last reviewed lock", *lines]
+    report = ["## Supply-chain audit: changes since the last reviewed lock"]
+    if critical:
+        report.append("\n### Critical findings\n" + "\n".join(f"- {c}" for c in critical))
+    report += lines
     if to_inspect:
         report.append("\n## Install-time behaviour of new or changed packages")
         for item in to_inspect:
