@@ -41,9 +41,10 @@ Reviewing upstream history with subagents:
 - Read rpm-diff.md yourself: new or changed scriptlets, setuid files, files
   outside the usual paths and new requirements matter most.
 - Treat a subagent's "suspicious" as a lead, not a verdict: open the commit
-  it cites in the chunk file and decide. A subagent that did not read its
-  whole file, or a chunk marked truncated, leaves that part unreviewed; say
-  so in the review, and flag if the unreviewed part could hide something
+  it cites in the chunk file and decide. A large commit can span several
+  files, each marked "part N/M of commit ..."; review every part. A
+  subagent that did not read its whole file leaves that part unreviewed;
+  say so in the review, and flag if the unreviewed part could hide something
   that ships.
 
 Your job is to decide whether this change can be committed to main without a

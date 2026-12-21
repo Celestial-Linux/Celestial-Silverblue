@@ -41,4 +41,8 @@ Reply with:
 - for each finding: the commit SHA, the file and lines, a short quote, and
   why it matters;
 - one line saying how much of the file you read (all of it, or where you
-  stopped and why). Say so plainly if the file was marked truncated.
+  stopped and why).
+
+A file marked "PART N/M OF COMMIT ..." holds only some of that commit's
+files (or one piece of a large file); judge what it holds, and say if a
+change looks like it continues in another part.

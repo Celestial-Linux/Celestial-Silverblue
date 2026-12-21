@@ -10,7 +10,8 @@ writes a directory under OUT/<owner>__<repo>/ with:
   notes published in the range;
 * files.txt: `git diff --stat` for the whole range;
 * chunk-NNN.patch: the commits of the range, oldest first, limited to the
-  code that ships and the build and CI files;
+  code that ships and the build and CI files; a commit too large for one
+  file is split into parts (by file, then by line) instead of truncated;
 * aux-NNN.patch: the same commits limited to tests, docs, styles and
   translations, which make up most of a typical diff but rarely reach the
   installed package (tests still run in CI, so they get a lighter scan);
@@ -94,21 +95,70 @@ def show(repo, commits, pathspecs):
                *commits, "--", *pathspecs)
 
 
+def split_text(text, limit):
+    """Split text at line boundaries into pieces of at most `limit` bytes (a
+    single longer line becomes its own piece)."""
+    pieces, current = [], ""
+    for line in text.splitlines(keepends=True):
+        if current and len(current) + len(line) > limit:
+            pieces.append(current)
+            current = ""
+        current += line
+    return pieces + [current] if current else pieces
+
+
+def commit_parts(repo, commit, pathspecs):
+    """Yield (label, text) parts of one commit, each under CHUNK_BYTES. The
+    commit is split between files, and a file whose diff alone is too big
+    is split between lines; every part repeats the commit header."""
+    header = git(repo, "show", "--no-color", "--format=fuller", "--stat=200", "--no-patch",
+                 commit, "--", *pathspecs)
+    names = git(repo, "show", "--format=", "--name-only", commit, "--", *pathspecs).split("\n")
+    budget = CHUNK_BYTES - len(header) - 1000
+    groups, current, size = [], [], 0
+    for name in filter(None, names):
+        diff = git(repo, "show", "--no-color", "--format=", "--patch", commit, "--", f":(literal){name}")
+        if len(diff) > budget:
+            pieces = split_text(diff, budget)
+            groups += [[(f"{name}, piece {i}/{len(pieces)}", piece)] for i, piece in enumerate(pieces, 1)]
+            continue
+        if current and size + len(diff) > budget:
+            groups.append(current)
+            current, size = [], 0
+        current.append((name, diff))
+        size += len(diff)
+    if current:
+        groups.append(current)
+    for i, group in enumerate(groups, 1):
+        label = f"part {i}/{len(groups)} of commit {commit[:12]}"
+        files = ", ".join(name for name, _ in group)
+        yield label, (f"{header}\n[{label.upper()}: {files}]\n\n" + "".join(d for _, d in group))
+
+
 def write_chunks(repo, commits, dest, prefix, pathspecs):
-    """Write the commits, limited to pathspecs, as files under CHUNK_BYTES,
-    splitting groups that are too large down to single commits."""
+    """Write the commits, limited to pathspecs, as files under CHUNK_BYTES.
+
+    Groups that are too large are halved down to single commits, and a
+    single commit that is still too large is written as several parts, so
+    nothing is left out. Returns (file name, description) pairs."""
     files = []
+
+    def write(text, description):
+        path = dest / f"{prefix}-{len(files) + 1:03d}.patch"
+        path.write_text(text)
+        files.append((path.name, description))
 
     def emit(group):
         text = show(repo, group, pathspecs)
-        if len(text) > CHUNK_BYTES and len(group) > 1:
+        if len(text) <= CHUNK_BYTES:
+            write(text, f"{len(group)} commit(s)")
+        elif len(group) > 1:
             half = len(group) // 2
             emit(group[:half])
             emit(group[half:])
-            return
-        path = dest / f"{prefix}-{len(files) + 1:03d}.patch"
-        path.write_text(cap(text, CHUNK_BYTES, f"commit {group[0]}"))
-        files.append((path.name, len(group), len(text) > CHUNK_BYTES))
+        else:
+            for label, part in commit_parts(repo, group[0], pathspecs):
+                write(part, label)
 
     for i in range(0, len(commits), CHUNK_COMMITS):
         emit(commits[i:i + CHUNK_COMMITS])
@@ -213,8 +263,8 @@ def collect(bump, out, tmp):
         index.append(f"- **Too large to review: {len(commits)} commits, no chunks written.**")
     else:
         for prefix, group, specs in (("chunk", main_commits, MAIN_PATHSPECS), ("aux", aux_commits, AUX_PATHSPECS)):
-            for name, count, truncated in write_chunks(clone, group, dest, prefix, specs):
-                index.append(f"- `{dest.name}/{name}`: {count} commit(s)" + (" **(truncated)**" if truncated else ""))
+            for name, description in write_chunks(clone, group, dest, prefix, specs):
+                index.append(f"- `{dest.name}/{name}`: {description}")
     if bump["kind"] == "rpm":
         try:
             (dest / "rpm-diff.md").write_text(rpm_diff(bump, tmp))
