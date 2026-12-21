@@ -17,6 +17,34 @@ is in .supply-chain-review/:
   whatever you decide.
 - proposal.patch: the full change that will be committed to main if you
   approve, including the new lock.json.
+- upstream/: the upstream history behind each pin update, collected with an
+  authenticated GitHub token so you do not need the GitHub API for it.
+  upstream/INDEX.md lists, per updated project: range.md (commit range,
+  whether the old release is an ancestor of the new one, whether an action's
+  pinned SHA matches its tag, authors, release notes), files.txt, an optional
+  lockfiles.diff, chunk-NNN.patch files (code that ships, build and CI files),
+  aux-NNN.patch files (tests, docs, styles, translations) and, for upstream
+  RPMs, rpm-diff.md comparing the old and new RPM.
+
+Reviewing upstream history with subagents:
+
+- Read upstream/INDEX.md and every range.md yourself. A pinned SHA that does
+  not match its tag, an old release that is not an ancestor of the new one,
+  a range marked too large to review or a collection failure is a reason to
+  flag on its own.
+- Hand each chunk-NNN.patch and each lockfiles.diff to its own
+  `commit-reviewer` subagent, and each aux-NNN.patch to its own
+  `commit-skimmer` subagent. In each request give the file path, the
+  project, the release range and one sentence on what the project is. Launch
+  several subagents per message so they run in parallel, and keep going
+  until every file in INDEX.md has a reply.
+- Read rpm-diff.md yourself: new or changed scriptlets, setuid files, files
+  outside the usual paths and new requirements matter most.
+- Treat a subagent's "suspicious" as a lead, not a verdict: open the commit
+  it cites in the chunk file and decide. A subagent that did not read its
+  whole file, or a chunk marked truncated, leaves that part unreviewed; say
+  so in the review, and flag if the unreviewed part could hide something
+  that ships.
 
 Your job is to decide whether this change can be committed to main without a
 human looking at it. Investigate each change, most serious first:
@@ -29,10 +57,8 @@ human looking at it. Investigate each change, most serious first:
    committish), and same-version rebuilds.
 4. New scriptlets, setuid/setgid files, file capabilities or files outside
    /usr in report.md.
-5. Pin updates: for each upstream RPM, read the release notes and the
-   compare view between the old and new tag on GitHub; for each action, read
-   the release notes and check that the new commit is the one the tag
-   points at in the action's own repository.
+5. Pin updates: the upstream history in upstream/, reviewed as described
+   above.
 6. Ordinary version upgrades from COPRs and vendor repos.
 
 For COPR updates, find what the new build was made from (the source recorded
@@ -40,9 +66,9 @@ in the patch, the COPR API at https://copr.fedorainfracloud.org/api_3/, the
 spec repo on GitHub) and read the diff between the previously locked and the
 new upstream versions: spec changes, new Source/Patch URLs, build steps that
 download anything, and upstream release notes and commits. Check that each
-source tarball comes from the project's real upstream. Use WebFetch for all
-of this: GitHub compare pages, raw.githubusercontent.com and api.github.com
-work well. You cannot run commands.
+source tarball comes from the project's real upstream. Use WebFetch for
+this: GitHub compare pages and raw.githubusercontent.com work; api.github.com
+often answers 403 to this runner. You cannot run commands.
 
 Answer with the structured output:
 
@@ -55,7 +81,9 @@ Answer with the structured output:
 - summary: one or two sentences for the commit message or issue title area.
 - review: markdown, one line per changed package, source or pin with what you
   checked and what you found, linking the commits, diffs or files you read.
-  Put anything you flagged first. Be concrete and skip generic advice.
+  For each upstream range, say how many chunks were reviewed and list any
+  findings with their commit SHAs. Put anything you flagged first. Be
+  concrete and skip generic advice.
 
 Rules:
 

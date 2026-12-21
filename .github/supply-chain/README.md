@@ -62,13 +62,21 @@ before the image build:
 1. It runs `update_deps.py`, then `audit.py check`, and turns the result
    (pin updates plus the new lock) into a single patch. If nothing changed,
    the run ends there.
-2. Claude reviews the patch and the audit report in a read-only job, using
-   `review-prompt.md`. It can read files and fetch public pages, nothing
-   else, and returns a verdict: `approve` or `flag`.
-3. If the verdict is `approve`, there are no critical findings and no review
+2. For every pin update, `collect_upstream.py` clones the upstream project
+   and writes the commit range as patch files: `chunk-*.patch` for code that
+   ships and build or CI files, `aux-*.patch` for tests, docs and styles,
+   plus the lockfile diff, release notes, tag and ancestry checks and, for
+   upstream RPMs, a diff of the old and new RPM.
+3. Claude reviews the patch and the audit report in a read-only job, using
+   `review-prompt.md`. It hands each chunk to a subagent defined in
+   `agents/` (`commit-reviewer` on Sonnet for shipped code,
+   `commit-skimmer` on Haiku for the rest) and decides from their reports.
+   No agent can run commands; they read files and fetch public pages. The
+   result is a verdict: `approve` or `flag`.
+4. If the verdict is `approve`, there are no critical findings and no review
    issue is open, the workflow commits the patch to `main` and pushes it.
    Changes to `files/` start the image build.
-4. Otherwise it pushes the commit to `supply-chain/pending` and opens (or
+5. Otherwise it pushes the commit to `supply-chain/pending` and opens (or
    updates) an issue labelled `supply-chain` with the critical findings, the
    review and the report. Closing the issue as completed pushes that commit
    to `main`. Closing it as not planned leaves `main` alone; the next run

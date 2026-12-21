@@ -18,7 +18,11 @@ latest packages, and audit.py tracks them.
 The script only edits files. The supply-chain workflow reviews the result
 together with the audit report and commits it.
 
-    update_deps.py [--cooldown DAYS] [--summary updates.md]
+    update_deps.py [--cooldown DAYS] [--summary updates.md] [--bumps bumps.json]
+
+--bumps writes each update as a JSON object (repo, old and new tag, URLs or
+commit) for collect_upstream.py, which gathers the upstream history the
+reviewer reads.
 
 Exit status is 0 whether or not anything changed; read the summary (empty
 when nothing changed) or `git diff` to tell. Set GITHUB_TOKEN to raise the
@@ -49,6 +53,8 @@ USES = re.compile(
     r"(?P<comment>\s*#\s*(?P<tag>\S+))?\s*$"
 )
 SHA = re.compile(r"^[0-9a-f]{40}$")
+# Every update made in this run, for --bumps.
+BUMPS = []
 
 
 def fetch(url, accept="application/vnd.github+json"):
@@ -122,6 +128,8 @@ def update_external_rpms(cooldown):
         if published and published != sha:
             sys.exit(f"{url}: downloaded SHA-256 {sha} differs from the published digest {published}")
         out.append(f"{sha} {url}")
+        BUMPS.append({"kind": "rpm", "repo": repo, "old_tag": tag, "new_tag": new_tag,
+                      "old_url": fields[1], "new_url": url})
         changes.append(f"- `{asset}`: {tag} -> {new_tag} ({release['html_url']})")
     EXTERNAL_RPMS.write_text("\n".join(out) + "\n")
     return changes
@@ -146,6 +154,10 @@ def update_actions(cooldown):
             if ref == new_sha and current == new_tag:
                 continue
             lines[i] = f"{m['lead']}{repo}{m['path'] or ''}@{new_sha} # {new_tag}\n"
+            bump = {"kind": "action", "repo": repo, "old_ref": ref, "old_tag": current,
+                    "new_tag": new_tag, "new_sha": new_sha}
+            if bump not in BUMPS:
+                BUMPS.append(bump)
             changes.append(f"- `{repo}` in `{workflow.name}`: {current or ref} -> {new_tag} (`{new_sha}`)")
         workflow.write_text("".join(lines))
     return changes
@@ -155,6 +167,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cooldown", type=float, default=3, help="minimum release age in days (default 3)")
     parser.add_argument("--summary", type=Path, help="write a markdown list of the updates here")
+    parser.add_argument("--bumps", type=Path, help="write the updates as JSON here")
     args = parser.parse_args()
     cooldown = timedelta(days=args.cooldown)
 
@@ -168,6 +181,8 @@ def main():
     text = "\n".join(summary)
     if args.summary:
         args.summary.write_text(text)
+    if args.bumps:
+        args.bumps.write_text(json.dumps(BUMPS, indent=2) + "\n")
     print(text or "All pins are up to date.")
     return 0
 

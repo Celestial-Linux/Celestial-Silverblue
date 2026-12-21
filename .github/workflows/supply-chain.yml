@@ -55,7 +55,7 @@ jobs:
             - name: Update pinned dependencies
               run: |
                   mkdir -p "$OUT"
-                  python3 .github/supply-chain/update_deps.py --summary "$OUT/updates.md"
+                  python3 .github/supply-chain/update_deps.py --summary "$OUT/updates.md" --bumps "$OUT/bumps.json"
 
             - name: Audit third-party sources
               run: |
@@ -95,6 +95,10 @@ jobs:
                   fi
                   echo "next=review" >>"$GITHUB_OUTPUT"
 
+            - name: Collect upstream history for the reviewer
+              if: steps.proposal.outputs.next == 'review'
+              run: python3 .github/supply-chain/collect_upstream.py "$OUT/bumps.json" "$OUT/upstream"
+
             - name: Upload the proposal
               if: steps.proposal.outputs.next == 'review'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -107,7 +111,7 @@ jobs:
         needs: propose
         if: needs.propose.outputs.next == 'review'
         runs-on: ubuntu-latest
-        timeout-minutes: 60
+        timeout-minutes: 120
         # Read-only on purpose: the reviewer reads untrusted upstream text, so
         # its only output is the verdict. The apply job does every write.
         permissions:
@@ -129,6 +133,13 @@ jobs:
             - name: Apply the proposal so the reviewer sees the result
               run: git apply .supply-chain-review/proposal.patch
 
+            # The action loads project subagents from .claude/agents/; the
+            # definitions live with the rest of the supply-chain files.
+            - name: Install the reviewer's subagents
+              run: |
+                  mkdir -p .claude/agents
+                  cp .github/supply-chain/agents/*.md .claude/agents/
+
             - name: Load the prompt
               id: prompt
               run: |
@@ -145,15 +156,16 @@ jobs:
                   claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
                   github_token: ${{ github.token }}
                   prompt: ${{ steps.prompt.outputs.text }}
-                  # Default permission mode denies every tool not listed. No
-                  # Bash, so the reviewer cannot read the environment; the
+                  # Default permission mode denies every tool not listed, for
+                  # subagents too (Agent, or Task in older Claude Code, starts
+                  # them). No Bash, so no agent can read the environment; the
                   # Read denials keep it away from /proc and from the runner
                   # files outside the checkout (step scripts, tool configs).
                   claude_args: >-
                       --model claude-sonnet-5-5
-                      --max-turns 80
+                      --max-turns 150
                       --permission-mode default
-                      --allowedTools Read,Glob,Grep,WebFetch
+                      --allowedTools Read,Glob,Grep,WebFetch,Agent,Task
                       --disallowedTools Bash,Edit,Write,NotebookEdit,Read(//proc/**),Read(//sys/**),Read(//root/**),Read(//tmp/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.claude/**),Read(//home/runner/.config/**)
                       --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["approve","flag"]},"summary":{"type":"string"},"review":{"type":"string"}},"required":["verdict","summary","review"],"additionalProperties":false}'
 
