@@ -193,11 +193,11 @@
           "sourcerpm": "scx-manager-1.17.1-1.fc45.src.rpm"
         },
         "scx-scheds-git.x86_64": {
-          "buildtime": "1797715621",
-          "evr": "1.1.5.20261219.2.git.4c41df5-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/Packages/s/scx-scheds-git-1.1.5.20261219.2.git.4c41df5-1.fc45.x86_64.rpm",
-          "size": "18409753",
-          "sourcerpm": "scx-scheds-git-1.1.5.20261219.2.git.4c41df5-1.fc45.src.rpm"
+          "buildtime": "1797832218",
+          "evr": "1.1.5.20261220.1.git.7a7df9f-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/Packages/s/scx-scheds-git-1.1.5.20261220.1.git.7a7df9f-1.fc45.x86_64.rpm",
+          "size": "18400921",
+          "sourcerpm": "scx-scheds-git-1.1.5.20261220.1.git.7a7df9f-1.fc45.src.rpm"
         },
         "scx-scheds.x86_64": {
           "buildtime": "1796400596",
@@ -474,10 +474,10 @@
           "https://download.copr.fedorainfracloud.org/results/celestelove/libcava/fedora-$releasever-$basearch/"
         ],
         "runtime_dependencies": [
-          "https://download.copr.fedorainfracloud.org/results/celestelove/app2unit/fedora-$releasever-$basearch/",
           "https://download.copr.fedorainfracloud.org/results/celestelove/libcava/fedora-$releasever-$basearch/",
           "https://download.copr.fedorainfracloud.org/results/brycensranch/gpu-screen-recorder-git/fedora-$releasever-$basearch/",
-          "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-$releasever-$basearch/"
+          "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-$releasever-$basearch/",
+          "https://download.copr.fedorainfracloud.org/results/celestelove/app2unit/fedora-$releasever-$basearch/"
         ],
         "sources": {
           "caelestia-cli": {
