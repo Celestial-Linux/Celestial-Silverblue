@@ -43,7 +43,7 @@ jobs:
                   echo "${{ secrets.KERNEL_PRIVKEY }}" > ./files/scripts/certs/private_key.priv
             # the build is fully handled by the reusable github action
             - name: Build Custom Image
-              uses: blue-build/github-action@v1.14
+              uses: blue-build/github-action@141f3f31c0f717d697be0bde0ae1660400ffd8e7 # v1.14.2
               with:
                   recipe: ${{ matrix.recipe }}
                   cosign_private_key: ${{ secrets.SIGNING_SECRET }}

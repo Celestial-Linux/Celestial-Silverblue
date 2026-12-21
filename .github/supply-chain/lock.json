@@ -12,10 +12,10 @@
       "pinned_tag": "v2.3.6",
       "published_matches_pin": true
     },
-    "https://github.com/wimpysworld/sidra/releases/download/0.3.5/Sidra-0.3.5-linux-x86_64.rpm": {
+    "https://github.com/wimpysworld/sidra/releases/download/1.3.4/Sidra-1.3.4-linux-x86_64.rpm": {
       "latest_tag": "1.3.4",
-      "pinned_sha256": "6bc9a260291583b0050525d18c50d82c49a85972d9265359a2c4f4e1ea9432bb",
-      "pinned_tag": "0.3.5",
+      "pinned_sha256": "845251021b9466add9ef68354d8add4a1f98b3936a0e570e9c46386f80ce5ae7",
+      "pinned_tag": "1.3.4",
       "published_matches_pin": true
     }
   },
@@ -474,10 +474,10 @@
           "https://download.copr.fedorainfracloud.org/results/celestelove/libcava/fedora-$releasever-$basearch/"
         ],
         "runtime_dependencies": [
-          "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-$releasever-$basearch/",
-          "https://download.copr.fedorainfracloud.org/results/brycensranch/gpu-screen-recorder-git/fedora-$releasever-$basearch/",
+          "https://download.copr.fedorainfracloud.org/results/celestelove/app2unit/fedora-$releasever-$basearch/",
           "https://download.copr.fedorainfracloud.org/results/celestelove/libcava/fedora-$releasever-$basearch/",
-          "https://download.copr.fedorainfracloud.org/results/celestelove/app2unit/fedora-$releasever-$basearch/"
+          "https://download.copr.fedorainfracloud.org/results/brycensranch/gpu-screen-recorder-git/fedora-$releasever-$basearch/",
+          "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-$releasever-$basearch/"
         ],
         "sources": {
           "caelestia-cli": {
