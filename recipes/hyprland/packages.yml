@@ -14,6 +14,7 @@ modules:
             - copr-atim-starship.repo
             - copr-celestelove-lidm.repo
             - copr-celestelove-hyprland-tiny-liquid-glass.repo
+            - copr-celestelove-celestial-linux-extras.repo
     remove:
         packages:
             - dunst
@@ -35,7 +36,8 @@ modules:
             - hyprpicker
             - hyprland-qt-support
             - hyprpicker
-            - hyprpolkitagent
+            # Snapshot of main, for a fix that is not in a release (hyprwm/hyprpolkitagent#79)
+            - hyprpolkitagent-git
             - qalculate
             - hyprshot
             - hyprsunset

@@ -1,0 +1,11 @@
+[copr:copr.fedorainfracloud.org:celestelove:celestial-linux-extras]
+name=Copr repo for celestial-linux-extras owned by celestelove
+baseurl=https://download.copr.fedorainfracloud.org/results/celestelove/celestial-linux-extras/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=False
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/celestelove/celestial-linux-extras/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1
+includepkgs=hyprpolkitagent-git

@@ -695,6 +695,48 @@
         "repo_gpgcheck": "0"
       }
     },
+    "copr:copr.fedorainfracloud.org:celestelove:celestial-linux-extras": {
+      "copr": {
+        "additional_repos": [
+          "copr://lionheartp/Hyprland"
+        ],
+        "runtime_dependencies": "",
+        "sources": {
+          "hyprpolkitagent-git": {
+            "source": {
+              "clone_url": "https://github.com/Celestial-Linux/celestial-linux-extras.git",
+              "committish": "main",
+              "source_build_method": "rpkg",
+              "spec": "",
+              "subdirectory": "hyprpolkitagent-git",
+              "type": "git"
+            },
+            "source_type": "scm"
+          }
+        }
+      },
+      "file": "copr-celestelove-celestial-linux-extras.repo",
+      "gpgkey_sha256": {
+        "https://download.copr.fedorainfracloud.org/results/celestelove/celestial-linux-extras/pubkey.gpg": "3a49cf7ed31e11d861f4ff820fe19fe873d28ac4d242d214939e0baf81ee5e45"
+      },
+      "packages": {
+        "hyprpolkitagent-git.x86_64": {
+          "buildtime": "1797909202",
+          "evr": "0.2.0^16.git8481835-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/celestelove/celestial-linux-extras/fedora-45-x86_64/Packages/h/hyprpolkitagent-git-0.2.0^16.git8481835-1.fc45.x86_64.rpm",
+          "size": "145398",
+          "sourcerpm": "hyprpolkitagent-git-0.2.0^16.git8481835-1.fc45.src.rpm"
+        }
+      },
+      "settings": {
+        "baseurl": "https://download.copr.fedorainfracloud.org/results/celestelove/celestial-linux-extras/fedora-$releasever-$basearch/",
+        "enabled": "1",
+        "gpgcheck": "1",
+        "gpgkey": "https://download.copr.fedorainfracloud.org/results/celestelove/celestial-linux-extras/pubkey.gpg",
+        "includepkgs": "hyprpolkitagent-git",
+        "repo_gpgcheck": "0"
+      }
+    },
     "copr:copr.fedorainfracloud.org:celestelove:hyprland-tiny-liquid-glass": {
       "copr": {
         "additional_repos": [
