@@ -13,9 +13,10 @@ Three kinds of pins are updated in place in the working tree:
   commit of its latest release, written as `owner/repo@<sha> # <tag>`.
 
 Releases younger than --cooldown days are skipped, so a release that is
-pulled or replaced shortly after publication never gets pinned. Fedora
-repositories and COPRs are not pinned here: the build always installs their
-latest packages, and audit.py tracks them.
+pulled or replaced shortly after publication never gets pinned. Packages in
+NO_COOLDOWN are exempt. Fedora, COPR and vendor repositories are not pinned
+here: the build always installs their latest packages, and audit.py tracks
+them.
 
 The script only edits files. The supply-chain workflow reviews the result
 together with the audit report and commits it.
@@ -58,6 +59,11 @@ USES = re.compile(
     r"(?P<comment>\s*#\s*(?P<tag>\S+))?\s*$"
 )
 SHA = re.compile(r"^[0-9a-f]{40}$")
+# Packages pinned as soon as they are released: "claude-desktop" or the
+# "owner/repo" of a GitHub project.
+NO_COOLDOWN = {
+    "claude-desktop",  # new models can require the latest version
+}
 # Every update made in this run, for --bumps.
 BUMPS = []
 
@@ -76,9 +82,14 @@ def fetch_json(url):
     return json.loads(fetch(url))
 
 
+def too_young(name, published, cooldown):
+    return name not in NO_COOLDOWN and datetime.now(timezone.utc) - published < cooldown
+
+
 def latest_release(repo, cooldown):
     """Return the latest non-prerelease release of `repo` that is at least
-    `cooldown` old, or None if there is none or it is too young."""
+    `cooldown` old (any age if `repo` is in NO_COOLDOWN), or None if there is
+    none or it is too young."""
     try:
         release = fetch_json(f"{API}/repos/{repo}/releases/latest")
     except urllib.error.HTTPError as exc:
@@ -86,7 +97,7 @@ def latest_release(repo, cooldown):
             return None
         raise
     published = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
-    if datetime.now(timezone.utc) - published < cooldown:
+    if too_young(repo, published, cooldown):
         print(f"{repo}: {release['tag_name']} is younger than the cooldown, skipping")
         return None
     return release
@@ -151,7 +162,8 @@ def version_key(version):
 
 
 def update_claude_desktop(cooldown):
-    """Pin the newest Claude Desktop release that is at least `cooldown` old.
+    """Pin the newest Claude Desktop release that is at least `cooldown` old, or
+    the newest of all while it is in NO_COOLDOWN.
 
     The apt index has no dates, so the age of a release is the Last-Modified
     time of its .deb."""
@@ -168,7 +180,7 @@ def update_claude_desktop(cooldown):
         if version_key(version) <= version_key(old_version):
             break
         url = f"{CLAUDE_APT}/{releases[version]['Filename']}"
-        if datetime.now(timezone.utc) - last_modified(url) < cooldown:
+        if too_young("claude-desktop", last_modified(url), cooldown):
             print(f"claude-desktop: {version} is younger than the cooldown, skipping")
             continue
         sha = hashlib.sha256(fetch(url, accept="*/*")).hexdigest()

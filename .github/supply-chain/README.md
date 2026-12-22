@@ -57,8 +57,11 @@ the upstream RPMs in `files/scripts/external-rpms.txt` (recomputing each
 SHA-256 and checking it against the digest GitHub publishes), the Claude
 Desktop `.deb` (checked against Anthropic's apt index) and every action
 in `.github/workflows/`, pinned to a commit SHA with the tag as a comment.
-Releases younger than three days are skipped. Fedora repos and COPRs are not
-pinned: the build installs whatever they publish, and the audit tracks them.
+Releases younger than three days are skipped, except for the packages listed
+in `NO_COOLDOWN` in `update_deps.py` (Claude Desktop, because new models can
+require its latest version). Fedora, COPR and vendor repos (ChatGPT, Tailscale)
+are not pinned: the build installs whatever they publish, and the audit tracks
+them.
 
 ## Daily run
 
