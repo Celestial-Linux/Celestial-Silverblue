@@ -1,0 +1,6 @@
+# Official Claude Desktop package from Anthropic's apt repository.
+# Format: <sha256> <url>
+# install_claude_desktop.sh refuses to repackage a file whose hash differs.
+# .github/supply-chain/update_deps.py moves this pin to new releases and the
+# supply-chain audit re-checks the hash.
+ddd61c133cdafbc7b025a6ef030efe71c2fc99fb78bab394f346dba8a4a686a5 https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.4_amd64.deb

@@ -1,5 +1,9 @@
 {
   "external_rpms": {
+    "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.4_amd64.deb": {
+      "pinned_sha256": "ddd61c133cdafbc7b025a6ef030efe71c2fc99fb78bab394f346dba8a4a686a5",
+      "published_matches_pin": true
+    },
     "https://github.com/muesli/deckmaster/releases/download/v0.9.0/deckmaster_0.9.0_linux_amd64.rpm": {
       "latest_tag": "v0.9.0",
       "pinned_sha256": "b7ef5a830afc806053bc34e2a308e1adf83a31ac3f229a5585c58a7709b9c941",
@@ -21,46 +25,6 @@
   },
   "releasever": "45",
   "repos": {
-    "copr:copr.fedorainfracloud.org:amazingakai:claude": {
-      "copr": {
-        "additional_repos": [],
-        "runtime_dependencies": "",
-        "sources": {
-          "claude-desktop": {
-            "source": {
-              "clone_url": "https://github.com/amazingakai/copr.git",
-              "committish": "3a5e3625c19ec9a48d4e0fdd73af0a776ccbc554",
-              "source_build_method": "make_srpm",
-              "spec": "packages/claude-desktop/claude-desktop.spec",
-              "subdirectory": "",
-              "type": "git"
-            },
-            "source_type": "scm"
-          }
-        }
-      },
-      "file": "copr-amazingakai-claude.repo",
-      "gpgkey_sha256": {
-        "https://download.copr.fedorainfracloud.org/results/amazingakai/claude/pubkey.gpg": "34287e99ac987fd1f265c1783fdf0b8ff541dcc2fd583e175f99d861638f94d5"
-      },
-      "packages": {
-        "claude-desktop.x86_64": {
-          "buildtime": "1797658006",
-          "evr": "19.39161.4-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/amazingakai/claude/fedora-45-x86_64/Packages/c/claude-desktop-19.39161.4-1.fc45.x86_64.rpm",
-          "size": "248522483",
-          "sourcerpm": "claude-desktop-19.39161.4-1.fc45.src.rpm"
-        }
-      },
-      "settings": {
-        "baseurl": "https://download.copr.fedorainfracloud.org/results/amazingakai/claude/fedora-$releasever-$basearch/",
-        "enabled": "1",
-        "gpgcheck": "1",
-        "gpgkey": "https://download.copr.fedorainfracloud.org/results/amazingakai/claude/pubkey.gpg",
-        "includepkgs": "claude-desktop",
-        "repo_gpgcheck": "0"
-      }
-    },
     "copr:copr.fedorainfracloud.org:atim:starship": {
       "copr": {
         "additional_repos": [],

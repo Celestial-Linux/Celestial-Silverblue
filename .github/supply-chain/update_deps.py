@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Move pinned dependencies to their latest upstream releases.
 
-Two kinds of pins are updated in place in the working tree:
+Three kinds of pins are updated in place in the working tree:
 
 * files/scripts/external-rpms.txt: each GitHub release asset is replaced by
   the matching asset of the latest release, with its SHA-256 recomputed from
   the downloaded file (and checked against the digest GitHub publishes, when
   there is one);
+* files/scripts/claude-desktop/source.txt: the newest Claude Desktop .deb in
+  Anthropic's apt repository, checked against the SHA-256 in its index;
 * `uses:` lines in .github/workflows/*.yml: every action is pinned to the
   commit of its latest release, written as `owner/repo@<sha> # <tag>`.
 
@@ -20,9 +22,9 @@ together with the audit report and commits it.
 
     update_deps.py [--cooldown DAYS] [--summary updates.md] [--bumps bumps.json]
 
---bumps writes each update as a JSON object (repo, old and new tag, URLs or
-commit) for collect_upstream.py, which gathers the upstream history the
-reviewer reads.
+--bumps writes each update from GitHub as a JSON object (repo, old and new
+tag, URLs or commit) for collect_upstream.py, which gathers the upstream
+history the reviewer reads. Claude Desktop has no public history to gather.
 
 Exit status is 0 whether or not anything changed; read the summary (empty
 when nothing changed) or `git diff` to tell. Set GITHUB_TOKEN to raise the
@@ -38,10 +40,13 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EXTERNAL_RPMS = ROOT / "files" / "scripts" / "external-rpms.txt"
+CLAUDE_DESKTOP = ROOT / "files" / "scripts" / "claude-desktop" / "source.txt"
+CLAUDE_APT = "https://downloads.claude.ai/claude-desktop/apt/stable"
 WORKFLOWS = ROOT / ".github" / "workflows"
 API = "https://api.github.com"
 USER_AGENT = "celestial-linux-dependency-updater"
@@ -135,6 +140,45 @@ def update_external_rpms(cooldown):
     return changes
 
 
+def last_modified(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method="HEAD")
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return parsedate_to_datetime(resp.headers["Last-Modified"])
+
+
+def version_key(version):
+    return tuple(int(n) for n in version.split("."))
+
+
+def update_claude_desktop(cooldown):
+    """Pin the newest Claude Desktop release that is at least `cooldown` old.
+
+    The apt index has no dates, so the age of a release is the Last-Modified
+    time of its .deb."""
+    text = CLAUDE_DESKTOP.read_text()
+    pin = next(line for line in text.splitlines() if line and not line.startswith("#"))
+    old_version = pin.rsplit("/", 1)[-1].split("_")[1]
+    index = fetch(f"{CLAUDE_APT}/dists/stable/main/binary-amd64/Packages", accept="*/*").decode()
+    releases = {}
+    for stanza in index.split("\n\n"):
+        fields = dict(re.findall(r"^([\w-]+): (.*)$", stanza, re.M))
+        if fields.get("Package") == "claude-desktop" and re.fullmatch(r"\d+(\.\d+)*", fields["Version"]):
+            releases[fields["Version"]] = fields
+    for version in sorted(releases, key=version_key, reverse=True):
+        if version_key(version) <= version_key(old_version):
+            break
+        url = f"{CLAUDE_APT}/{releases[version]['Filename']}"
+        if datetime.now(timezone.utc) - last_modified(url) < cooldown:
+            print(f"claude-desktop: {version} is younger than the cooldown, skipping")
+            continue
+        sha = hashlib.sha256(fetch(url, accept="*/*")).hexdigest()
+        if sha != releases[version]["SHA256"]:
+            sys.exit(f"{url}: downloaded SHA-256 {sha} differs from the apt index")
+        CLAUDE_DESKTOP.write_text(text.replace(pin, f"{sha} {url}"))
+        return [f"- `claude-desktop`: {old_version} -> {version} ({url})"]
+    return []
+
+
 def update_actions(cooldown):
     changes, resolved = [], {}
     for workflow in sorted(WORKFLOWS.glob("*.y*ml")):
@@ -172,10 +216,13 @@ def main():
     cooldown = timedelta(days=args.cooldown)
 
     rpm_changes = update_external_rpms(cooldown)
+    claude_changes = update_claude_desktop(cooldown)
     action_changes = update_actions(cooldown)
     summary = []
     if rpm_changes:
         summary += ["### Upstream RPMs", *rpm_changes, ""]
+    if claude_changes:
+        summary += ["### Claude Desktop", *claude_changes, ""]
     if action_changes:
         summary += ["### GitHub Actions", *action_changes, ""]
     text = "\n".join(summary)

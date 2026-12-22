@@ -12,7 +12,6 @@ modules:
       files:
         - copr-atim-starship.repo
         - tailscale.repo
-        - copr-amazingakai-claude.repo
         - chatgpt.repo
     install:
       packages:
@@ -30,8 +29,7 @@ modules:
         - git-lfs
         - git-delta
 
-        # Desktop AI clients
-        - claude-desktop
+        # Desktop AI client
         - chatgpt
 
         # krun runtime for Podman: containers as libkrun microVMs (needs /dev/kvm)
@@ -49,3 +47,8 @@ modules:
   - type: script
     scripts:
       - install_external_rpms.sh
+
+  # Claude Desktop, repackaged from the official .deb pinned in claude-desktop/source.txt
+  - type: script
+    scripts:
+      - install_claude_desktop.sh

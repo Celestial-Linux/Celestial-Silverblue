@@ -4,10 +4,11 @@ images built with BlueBuild from this repository. Read
 and how this review is used.
 
 The workflow that started you has already changed the checkout. It moved the
-pinned dependencies (upstream RPMs in files/scripts/external-rpms.txt and
-GitHub Actions in .github/workflows/) to their latest releases, and audited
-every third-party package source against the last reviewed lock. Its output
-is in .supply-chain-review/:
+pinned dependencies (upstream RPMs in files/scripts/external-rpms.txt, the
+Claude Desktop .deb in files/scripts/claude-desktop/source.txt and GitHub
+Actions in .github/workflows/) to their latest releases, and audited every
+third-party package source against the last reviewed lock. Its output is in
+.supply-chain-review/:
 
 - report.md: the audit report. Every change since the last reviewed lock,
   and for each new or changed RPM its signature, scriptlets, setuid/setgid
@@ -59,7 +60,11 @@ human looking at it. Investigate each change, most serious first:
 4. New scriptlets, setuid/setgid files, file capabilities or files outside
    /usr in report.md.
 5. Pin updates: the upstream history in upstream/, reviewed as described
-   above.
+   above. Claude Desktop is closed source, so it has no entry in upstream/;
+   that alone is not a reason to flag. Check that its URL is still under
+   https://downloads.claude.ai/claude-desktop/apt/stable/ and that only the
+   version and hash changed. update_deps.py already compared the file with
+   the SHA-256 in Anthropic's apt index.
 6. Ordinary version upgrades from COPRs and vendor repos.
 
 For COPR updates, find what the new build was made from (the source recorded

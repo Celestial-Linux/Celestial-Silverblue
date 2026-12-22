@@ -9,9 +9,10 @@ with the reviewed snapshot in lock.json:
   (version, build time and size, so a same-version rebuild also shows up);
 * for COPR repos: the project settings that can widen trust (external repos,
   runtime dependencies) and where each package's sources are built from;
-* the upstream RPMs pinned in files/scripts/external-rpms.txt: whether the
-  published file still matches the pinned hash and whether a newer release
-  exists.
+* the upstream RPMs pinned in files/scripts/external-rpms.txt and the Claude
+  Desktop .deb pinned in files/scripts/claude-desktop/source.txt: whether the
+  published file still matches the pinned hash and, for GitHub releases,
+  whether a newer one exists.
 
 For every new or changed package it downloads the RPM and lists what it
 would run or grant at install time (scriptlets, setuid/setgid files, file
@@ -50,6 +51,7 @@ LOCK = Path(__file__).resolve().parent / "lock.json"
 RECIPES = ROOT / "recipes"
 REPO_DIR = ROOT / "files" / "dnf"
 EXTERNAL_RPMS = ROOT / "files" / "scripts" / "external-rpms.txt"
+CLAUDE_DESKTOP = ROOT / "files" / "scripts" / "claude-desktop" / "source.txt"
 COPR_API = "https://copr.fedorainfracloud.org/api_3"
 # Repo settings that change what is trusted or how it is verified.
 TRACKED_REPO_KEYS = (
@@ -172,7 +174,7 @@ def srpm_name(srpm):
 
 def external_rpms_snapshot():
     snap = {}
-    for line in EXTERNAL_RPMS.read_text().splitlines():
+    for line in (EXTERNAL_RPMS.read_text() + CLAUDE_DESKTOP.read_text()).splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         pinned, url = line.split()
@@ -324,13 +326,17 @@ def diff(old, new):
             if not a or a.get("latest_tag") != b["latest_tag"]:
                 ext_lines.append(f"- New upstream release {b['latest_tag']} (pinned {b['pinned_tag']}): {url}")
         if a is None:
-            ext_lines.append(f"- New pinned RPM: {url}")
+            ext_lines.append(f"- New pinned package: {url}")
+            # A .deb has no RPM metadata to query. Its maintainer scripts never
+            # run: claude-desktop.spec takes only the files.
+            if url.endswith(".deb"):
+                continue
             to_inspect.append(("external-rpms.txt", url.rsplit("/", 1)[-1],
                                {"evr": b.get("pinned_tag", ""), "location": url}))
     for url in sorted(set(old_ext) - set(new["external_rpms"])):
-        ext_lines.append(f"- Pinned RPM removed: {url}")
+        ext_lines.append(f"- Pinned package removed: {url}")
     if ext_lines:
-        lines.append("\n### External RPMs")
+        lines.append("\n### Pinned upstream packages")
         lines += ext_lines
     return lines, to_inspect, critical
 

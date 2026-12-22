@@ -1,9 +1,9 @@
 # Supply-chain audit
 
-The images install packages from sources outside Fedora: COPR projects,
-vendor repos (Tailscale, Gemfury) and upstream release RPMs. This directory
-tracks what those sources currently publish so that any change is reviewed
-before it is accepted.
+The images install packages from sources outside Fedora: COPR projects, vendor
+repos (Tailscale, Gemfury), upstream release RPMs and Anthropic's Claude
+Desktop `.deb`. This directory tracks what those sources currently publish so
+that any change is reviewed before it is accepted.
 
 ## Guardrails in the build
 
@@ -17,6 +17,11 @@ before it is accepted.
   get their own signed `.repo` file instead.
 - Upstream RPMs are listed in `files/scripts/external-rpms.txt` with their
   SHA-256, and `install_external_rpms.sh` refuses any file that does not match.
+- Claude Desktop is built into an RPM during the image build, from
+  `files/scripts/claude-desktop/`. Its license rules out hosting it on COPR.
+  The official `.deb` is pinned by SHA-256 in `source.txt`, and
+  `install_claude_desktop.sh` refuses a file that does not match. The
+  `.deb`'s maintainer scripts are not run.
 - Each image ships `/usr/share/celestial-linux/package-manifest.tsv`, listing
   every installed package and the repo it came from.
 
@@ -49,7 +54,8 @@ podman run --rm --security-opt label=disable -v "$PWD":/repo -w /repo \
 
 `update_deps.py` moves the pins this repo controls to their latest releases:
 the upstream RPMs in `files/scripts/external-rpms.txt` (recomputing each
-SHA-256 and checking it against the digest GitHub publishes) and every action
+SHA-256 and checking it against the digest GitHub publishes), the Claude
+Desktop `.deb` (checked against Anthropic's apt index) and every action
 in `.github/workflows/`, pinned to a commit SHA with the tag as a comment.
 Releases younger than three days are skipped. Fedora repos and COPRs are not
 pinned: the build installs whatever they publish, and the audit tracks them.
