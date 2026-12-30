@@ -8,6 +8,7 @@ image-version: 45
 modules:
     - from-file: hyprland/remove-sudo.yml
     - from-file: hyprland/packages.yml
+    - from-file: hyprland/systemd.yml
     - from-file: hyprland/post-scripts.yml
     - from-file: hyprland/caelestia.yml
     - from-file: common/packages-extra.yml
