@@ -1,7 +1,7 @@
 {
   "external_rpms": {
-    "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.1_amd64.deb": {
-      "pinned_sha256": "b4182c37a38a98a48b48e0d578f4a5af97ec6994f9dc590a3487ee0ec4276a82",
+    "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.12914.0_amd64.deb": {
+      "pinned_sha256": "eba23f1f2c15e93b358158a7f6a74507b865f77c7aabdd56d8d7aecab01f06ba",
       "published_matches_pin": true
     },
     "https://github.com/muesli/deckmaster/releases/download/v0.9.0/deckmaster_0.9.0_linux_amd64.rpm": {
@@ -16,10 +16,10 @@
       "pinned_tag": "v2.3.6",
       "published_matches_pin": true
     },
-    "https://github.com/wimpysworld/sidra/releases/download/1.3.4/Sidra-1.3.4-linux-x86_64.rpm": {
+    "https://github.com/wimpysworld/sidra/releases/download/1.3.5/Sidra-1.3.5-linux-x86_64.rpm": {
       "latest_tag": "1.3.5",
-      "pinned_sha256": "845251021b9466add9ef68354d8add4a1f98b3936a0e570e9c46386f80ce5ae7",
-      "pinned_tag": "1.3.4",
+      "pinned_sha256": "66fba908ebe20fcf5b706cd29df2bb6add7e02c232f1d725b8023d397fd99873",
+      "pinned_tag": "1.3.5",
       "published_matches_pin": true
     }
   },
@@ -143,11 +143,11 @@
       },
       "packages": {
         "cachyos-settings.x86_64": {
-          "buildtime": "1796678998",
-          "evr": "1.4.9-2.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/Packages/c/cachyos-settings-1.4.9-2.fc45.x86_64.rpm",
-          "size": "41477",
-          "sourcerpm": "cachyos-settings-1.4.9-2.fc45.src.rpm"
+          "buildtime": "1798410234",
+          "evr": "1.5.0-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/Packages/c/cachyos-settings-1.5.0-1.fc45.x86_64.rpm",
+          "size": "42180",
+          "sourcerpm": "cachyos-settings-1.5.0-1.fc45.src.rpm"
         },
         "scx-manager.x86_64": {
           "buildtime": "1796474693",
@@ -157,11 +157,11 @@
           "sourcerpm": "scx-manager-1.17.1-1.fc45.src.rpm"
         },
         "scx-scheds-git.x86_64": {
-          "buildtime": "1798067296",
-          "evr": "1.1.5.20261223.1.git.99ee35b-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/Packages/s/scx-scheds-git-1.1.5.20261223.1.git.99ee35b-1.fc45.x86_64.rpm",
-          "size": "18408692",
-          "sourcerpm": "scx-scheds-git-1.1.5.20261223.1.git.99ee35b-1.fc45.src.rpm"
+          "buildtime": "1798497395",
+          "evr": "1.1.5.20261228.1.git.84b3dbc-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/Packages/s/scx-scheds-git-1.1.5.20261228.1.git.84b3dbc-1.fc45.x86_64.rpm",
+          "size": "18411438",
+          "sourcerpm": "scx-scheds-git-1.1.5.20261228.1.git.84b3dbc-1.fc45.src.rpm"
         },
         "scx-scheds.x86_64": {
           "buildtime": "1796400596",
@@ -439,9 +439,9 @@
         ],
         "runtime_dependencies": [
           "https://download.copr.fedorainfracloud.org/results/celestelove/libcava/fedora-$releasever-$basearch/",
+          "https://download.copr.fedorainfracloud.org/results/brycensranch/gpu-screen-recorder-git/fedora-$releasever-$basearch/",
           "https://download.copr.fedorainfracloud.org/results/celestelove/app2unit/fedora-$releasever-$basearch/",
-          "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-$releasever-$basearch/",
-          "https://download.copr.fedorainfracloud.org/results/brycensranch/gpu-screen-recorder-git/fedora-$releasever-$basearch/"
+          "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-$releasever-$basearch/"
         ],
         "sources": {
           "caelestia-cli": {
@@ -580,10 +580,10 @@
           "sourcerpm": "caelestia-cli-git-1.1.4^20261220gite4ab3b8-1.fc45.src.rpm"
         },
         "caelestia-cli.noarch": {
-          "buildtime": "1798222943",
+          "buildtime": "1798738136",
           "evr": "1.1.4-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/c/caelestia-cli-1.1.4-1.fc45.noarch.rpm",
-          "size": "322460",
+          "size": "322487",
           "sourcerpm": "caelestia-cli-1.1.4-1.fc45.src.rpm"
         },
         "caelestia-shell-git.x86_64": {
@@ -601,52 +601,52 @@
           "sourcerpm": "caelestia-shell-2.5.0-1.fc45.src.rpm"
         },
         "cascadia-code-nerd-fonts.noarch": {
-          "buildtime": "1798222964",
+          "buildtime": "1798738121",
           "evr": "3.5.1-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/c/cascadia-code-nerd-fonts-3.5.1-1.fc45.noarch.rpm",
-          "size": "7645787",
+          "size": "7645742",
           "sourcerpm": "cascadia-code-nerd-fonts-3.5.1-1.fc45.src.rpm"
         },
         "dart-sass.x86_64": {
-          "buildtime": "1798223012",
+          "buildtime": "1798738250",
           "evr": "2.3.0-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/d/dart-sass-2.3.0-1.fc45.x86_64.rpm",
-          "size": "2114707",
+          "size": "2114700",
           "sourcerpm": "dart-sass-2.3.0-1.fc45.src.rpm"
         },
         "dart.x86_64": {
-          "buildtime": "1798223010",
+          "buildtime": "1798738289",
           "evr": "3.14.5-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/d/dart-3.14.5-1.fc45.x86_64.rpm",
-          "size": "190416307",
+          "size": "190416627",
           "sourcerpm": "dart-3.14.5-1.fc45.src.rpm"
         },
         "material-symbols-fonts.noarch": {
-          "buildtime": "1798222967",
+          "buildtime": "1798738210",
           "evr": "4.0.0^20261023git10ecc14-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/m/material-symbols-fonts-4.0.0^20261023git10ecc14-1.fc45.noarch.rpm",
-          "size": "14058656",
+          "size": "14058544",
           "sourcerpm": "material-symbols-fonts-4.0.0^20261023git10ecc14-1.fc45.src.rpm"
         },
         "python3-materialyoucolor.x86_64": {
-          "buildtime": "1798223021",
+          "buildtime": "1798738264",
           "evr": "3.1.2-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/p/python3-materialyoucolor-3.1.2-1.fc45.x86_64.rpm",
-          "size": "326439",
+          "size": "326450",
           "sourcerpm": "python3-materialyoucolor-3.1.2-1.fc45.src.rpm"
         },
         "qtengine.x86_64": {
-          "buildtime": "1798222964",
+          "buildtime": "1798738311",
           "evr": "0.2.4-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/q/qtengine-0.2.4-1.fc45.x86_64.rpm",
-          "size": "181878",
+          "size": "181875",
           "sourcerpm": "qtengine-0.2.4-1.fc45.src.rpm"
         },
         "rubik-fonts.noarch": {
-          "buildtime": "1798222972",
+          "buildtime": "1798738210",
           "evr": "0^20261118gite09ebe4-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/celestelove/caelestia/fedora-45-x86_64/Packages/r/rubik-fonts-0^20261118gite09ebe4-1.fc45.noarch.rpm",
-          "size": "220143",
+          "size": "220148",
           "sourcerpm": "rubik-fonts-0^20261118gite09ebe4-1.fc45.src.rpm"
         }
       },
@@ -727,11 +727,11 @@
       },
       "packages": {
         "hyprland-tiny-liquid-glass.x86_64": {
-          "buildtime": "1796502295",
-          "evr": "0.1.0-5.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/celestelove/hyprland-tiny-liquid-glass/fedora-45-x86_64/Packages/h/hyprland-tiny-liquid-glass-0.1.0-5.fc45.x86_64.rpm",
-          "size": "204710",
-          "sourcerpm": "hyprland-tiny-liquid-glass-0.1.0-5.fc45.src.rpm"
+          "buildtime": "1798759769",
+          "evr": "0.2.0-7.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/celestelove/hyprland-tiny-liquid-glass/fedora-45-x86_64/Packages/h/hyprland-tiny-liquid-glass-0.2.0-7.fc45.x86_64.rpm",
+          "size": "244907",
+          "sourcerpm": "hyprland-tiny-liquid-glass-0.2.0-7.fc45.src.rpm"
         }
       },
       "settings": {
@@ -887,11 +887,11 @@
       },
       "packages": {
         "darkly-qt6.x86_64": {
-          "buildtime": "1798263121",
-          "evr": "0.6.3-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/deltacopy/darkly/fedora-45-x86_64/Packages/d/darkly-qt6-0.6.3-1.fc45.x86_64.rpm",
-          "size": "281509",
-          "sourcerpm": "darkly-0.6.3-1.fc45.src.rpm"
+          "buildtime": "1798802841",
+          "evr": "0.7.0-2.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/deltacopy/darkly/fedora-45-x86_64/Packages/d/darkly-qt6-0.7.0-2.fc45.x86_64.rpm",
+          "size": "286458",
+          "sourcerpm": "darkly-0.7.0-2.fc45.src.rpm"
         }
       },
       "settings": {
@@ -963,17 +963,17 @@
           "sourcerpm": "cpptrace-1.0.4-1.patched.fc45.src.rpm"
         },
         "quickshell-git.x86_64": {
-          "buildtime": "1792651808",
-          "evr": "0.3.2^879.gitbf6302e-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-45-x86_64/Packages/q/quickshell-git-0.3.2^879.gitbf6302e-1.fc45.x86_64.rpm",
-          "size": "1962528",
-          "sourcerpm": "quickshell-git-0.3.2^879.gitbf6302e-1.fc45.src.rpm"
+          "buildtime": "1798667569",
+          "evr": "0.3.2^20261022064802g9b0f339-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-45-x86_64/Packages/q/quickshell-git-0.3.2^20261022064802g9b0f339-1.fc45.x86_64.rpm",
+          "size": "1970521",
+          "sourcerpm": "quickshell-git-0.3.2^20261022064802g9b0f339-1.fc45.src.rpm"
         },
         "quickshell.x86_64": {
-          "buildtime": "1797274574",
+          "buildtime": "1798667600",
           "evr": "0.3.2-1.fc45",
           "location": "https://download.copr.fedorainfracloud.org/results/errornointernet/quickshell/fedora-45-x86_64/Packages/q/quickshell-0.3.2-1.fc45.x86_64.rpm",
-          "size": "1966791",
+          "size": "1967045",
           "sourcerpm": "quickshell-0.3.2-1.fc45.src.rpm"
         }
       },
@@ -1106,11 +1106,14 @@
           },
           "hypriv": {
             "source": {
-              "pkg": "hypriv.spec",
-              "tmp": "tmpzu6gy6b9",
-              "url": "https://copr.fedorainfracloud.org/tmp/tmpzu6gy6b9/hypriv.spec"
+              "clone_url": "https://github.com/LionHeartP/hyprlandRPM",
+              "committish": "",
+              "source_build_method": "rpkg",
+              "spec": "",
+              "subdirectory": "hypriv",
+              "type": "git"
             },
-            "source_type": "upload"
+            "source_type": "scm"
           },
           "hyprland": {
             "source": {
@@ -1516,123 +1519,123 @@
           "sourcerpm": "hypridle-0.1.8-1.fc45.src.rpm"
         },
         "hypriv.x86_64": {
-          "buildtime": "1796656850",
-          "evr": "0.1.0-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hypriv-0.1.0-1.fc45.x86_64.rpm",
-          "size": "152388",
-          "sourcerpm": "hypriv-0.1.0-1.fc45.src.rpm"
+          "buildtime": "1798301740",
+          "evr": "0.1.0-2.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hypriv-0.1.0-2.fc45.x86_64.rpm",
+          "size": "152393",
+          "sourcerpm": "hypriv-0.1.0-2.fc45.src.rpm"
         },
         "hyprland-contrib.noarch": {
-          "buildtime": "1797458047",
-          "evr": "0.1^92.git3af3395-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-contrib-0.1^92.git3af3395-1.fc45.noarch.rpm",
-          "size": "9540",
-          "sourcerpm": "hyprland-contrib-0.1^92.git3af3395-1.fc45.src.rpm"
+          "buildtime": "1798836803",
+          "evr": "0.1^94.git1938a7b-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-contrib-0.1^94.git1938a7b-1.fc45.noarch.rpm",
+          "size": "9539",
+          "sourcerpm": "hyprland-contrib-0.1^94.git1938a7b-1.fc45.src.rpm"
         },
         "hyprland-devel.x86_64": {
-          "buildtime": "1798040124",
-          "evr": "0.57.2-4.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-devel-0.57.2-4.fc45.x86_64.rpm",
-          "size": "334459",
-          "sourcerpm": "hyprland-0.57.2-4.fc45.src.rpm"
+          "buildtime": "1798298649",
+          "evr": "0.57.2-5.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-devel-0.57.2-5.fc45.x86_64.rpm",
+          "size": "334357",
+          "sourcerpm": "hyprland-0.57.2-5.fc45.src.rpm"
         },
         "hyprland-git-devel.x86_64": {
-          "buildtime": "1798225482",
-          "evr": "0.57.2^54.git27833b4-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-git-devel-0.57.2^54.git27833b4-1.fc45.x86_64.rpm",
-          "size": "352662",
-          "sourcerpm": "hyprland-git-0.57.2^54.git27833b4-1.fc45.src.rpm"
+          "buildtime": "1798868981",
+          "evr": "0.57.2^60.git87679d0-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-git-devel-0.57.2^60.git87679d0-1.fc45.x86_64.rpm",
+          "size": "352933",
+          "sourcerpm": "hyprland-git-0.57.2^60.git87679d0-1.fc45.src.rpm"
         },
         "hyprland-git-uwsm.x86_64": {
-          "buildtime": "1798225482",
-          "evr": "0.57.2^54.git27833b4-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-git-uwsm-0.57.2^54.git27833b4-1.fc45.x86_64.rpm",
+          "buildtime": "1798868981",
+          "evr": "0.57.2^60.git87679d0-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-git-uwsm-0.57.2^60.git87679d0-1.fc45.x86_64.rpm",
           "size": "7319",
-          "sourcerpm": "hyprland-git-0.57.2^54.git27833b4-1.fc45.src.rpm"
+          "sourcerpm": "hyprland-git-0.57.2^60.git87679d0-1.fc45.src.rpm"
         },
         "hyprland-git.x86_64": {
-          "buildtime": "1798225482",
-          "evr": "0.57.2^54.git27833b4-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-git-0.57.2^54.git27833b4-1.fc45.x86_64.rpm",
-          "size": "52022621",
-          "sourcerpm": "hyprland-git-0.57.2^54.git27833b4-1.fc45.src.rpm"
+          "buildtime": "1798868981",
+          "evr": "0.57.2^60.git87679d0-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-git-0.57.2^60.git87679d0-1.fc45.x86_64.rpm",
+          "size": "52026862",
+          "sourcerpm": "hyprland-git-0.57.2^60.git87679d0-1.fc45.src.rpm"
         },
         "hyprland-guiutils.x86_64": {
-          "buildtime": "1796583113",
-          "evr": "0.2.2-4.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-guiutils-0.2.2-4.fc45.x86_64.rpm",
-          "size": "214292",
-          "sourcerpm": "hyprland-guiutils-0.2.2-4.fc45.src.rpm"
+          "buildtime": "1798298570",
+          "evr": "0.2.2-5.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-guiutils-0.2.2-5.fc45.x86_64.rpm",
+          "size": "214325",
+          "sourcerpm": "hyprland-guiutils-0.2.2-5.fc45.src.rpm"
         },
         "hyprland-plugin-borders-plus-plus-git.x86_64": {
-          "buildtime": "1798226679",
-          "evr": "0.1^1890.gitdcef540-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-borders-plus-plus-git-0.1^1890.gitdcef540-1.fc45.x86_64.rpm",
-          "size": "96918",
-          "sourcerpm": "hyprland-plugins-git-0.1^1890.gitdcef540-1.fc45.src.rpm"
+          "buildtime": "1798870360",
+          "evr": "0.1^1896.gitdcef540-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-borders-plus-plus-git-0.1^1896.gitdcef540-1.fc45.x86_64.rpm",
+          "size": "96934",
+          "sourcerpm": "hyprland-plugins-git-0.1^1896.gitdcef540-1.fc45.src.rpm"
         },
         "hyprland-plugin-borders-plus-plus.x86_64": {
-          "buildtime": "1798041826",
-          "evr": "0.1^1128.git2e03a09-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-borders-plus-plus-0.1^1128.git2e03a09-1.fc45.x86_64.rpm",
-          "size": "98150",
-          "sourcerpm": "hyprland-plugins-0.1^1128.git2e03a09-1.fc45.src.rpm"
+          "buildtime": "1798301690",
+          "evr": "0.1^1129.git2e03a09-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-borders-plus-plus-0.1^1129.git2e03a09-1.fc45.x86_64.rpm",
+          "size": "98218",
+          "sourcerpm": "hyprland-plugins-0.1^1129.git2e03a09-1.fc45.src.rpm"
         },
         "hyprland-plugin-csgo-vulkan-fix-git.x86_64": {
-          "buildtime": "1798226679",
-          "evr": "0.1^1890.gitdcef540-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-csgo-vulkan-fix-git-0.1^1890.gitdcef540-1.fc45.x86_64.rpm",
-          "size": "83696",
-          "sourcerpm": "hyprland-plugins-git-0.1^1890.gitdcef540-1.fc45.src.rpm"
+          "buildtime": "1798870360",
+          "evr": "0.1^1896.gitdcef540-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-csgo-vulkan-fix-git-0.1^1896.gitdcef540-1.fc45.x86_64.rpm",
+          "size": "83691",
+          "sourcerpm": "hyprland-plugins-git-0.1^1896.gitdcef540-1.fc45.src.rpm"
         },
         "hyprland-plugin-csgo-vulkan-fix.x86_64": {
-          "buildtime": "1798041826",
-          "evr": "0.1^1128.git2e03a09-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-csgo-vulkan-fix-0.1^1128.git2e03a09-1.fc45.x86_64.rpm",
-          "size": "84980",
-          "sourcerpm": "hyprland-plugins-0.1^1128.git2e03a09-1.fc45.src.rpm"
+          "buildtime": "1798301690",
+          "evr": "0.1^1129.git2e03a09-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-csgo-vulkan-fix-0.1^1129.git2e03a09-1.fc45.x86_64.rpm",
+          "size": "85003",
+          "sourcerpm": "hyprland-plugins-0.1^1129.git2e03a09-1.fc45.src.rpm"
         },
         "hyprland-plugin-hyprbars-git.x86_64": {
-          "buildtime": "1798226679",
-          "evr": "0.1^1890.gitdcef540-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprbars-git-0.1^1890.gitdcef540-1.fc45.x86_64.rpm",
-          "size": "130215",
-          "sourcerpm": "hyprland-plugins-git-0.1^1890.gitdcef540-1.fc45.src.rpm"
+          "buildtime": "1798870360",
+          "evr": "0.1^1896.gitdcef540-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprbars-git-0.1^1896.gitdcef540-1.fc45.x86_64.rpm",
+          "size": "130210",
+          "sourcerpm": "hyprland-plugins-git-0.1^1896.gitdcef540-1.fc45.src.rpm"
         },
         "hyprland-plugin-hyprbars.x86_64": {
-          "buildtime": "1798041826",
-          "evr": "0.1^1128.git2e03a09-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprbars-0.1^1128.git2e03a09-1.fc45.x86_64.rpm",
-          "size": "130425",
-          "sourcerpm": "hyprland-plugins-0.1^1128.git2e03a09-1.fc45.src.rpm"
+          "buildtime": "1798301690",
+          "evr": "0.1^1129.git2e03a09-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprbars-0.1^1129.git2e03a09-1.fc45.x86_64.rpm",
+          "size": "130428",
+          "sourcerpm": "hyprland-plugins-0.1^1129.git2e03a09-1.fc45.src.rpm"
         },
         "hyprland-plugin-hyprfocus-git.x86_64": {
-          "buildtime": "1798226679",
-          "evr": "0.1^1890.gitdcef540-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprfocus-git-0.1^1890.gitdcef540-1.fc45.x86_64.rpm",
-          "size": "86009",
-          "sourcerpm": "hyprland-plugins-git-0.1^1890.gitdcef540-1.fc45.src.rpm"
+          "buildtime": "1798870360",
+          "evr": "0.1^1896.gitdcef540-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprfocus-git-0.1^1896.gitdcef540-1.fc45.x86_64.rpm",
+          "size": "85982",
+          "sourcerpm": "hyprland-plugins-git-0.1^1896.gitdcef540-1.fc45.src.rpm"
         },
         "hyprland-plugin-hyprfocus.x86_64": {
-          "buildtime": "1798041826",
-          "evr": "0.1^1128.git2e03a09-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprfocus-0.1^1128.git2e03a09-1.fc45.x86_64.rpm",
-          "size": "86637",
-          "sourcerpm": "hyprland-plugins-0.1^1128.git2e03a09-1.fc45.src.rpm"
+          "buildtime": "1798301690",
+          "evr": "0.1^1129.git2e03a09-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugin-hyprfocus-0.1^1129.git2e03a09-1.fc45.x86_64.rpm",
+          "size": "86647",
+          "sourcerpm": "hyprland-plugins-0.1^1129.git2e03a09-1.fc45.src.rpm"
         },
         "hyprland-plugins-git.x86_64": {
-          "buildtime": "1798226679",
-          "evr": "0.1^1890.gitdcef540-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugins-git-0.1^1890.gitdcef540-1.fc45.x86_64.rpm",
+          "buildtime": "1798870360",
+          "evr": "0.1^1896.gitdcef540-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugins-git-0.1^1896.gitdcef540-1.fc45.x86_64.rpm",
           "size": "6821",
-          "sourcerpm": "hyprland-plugins-git-0.1^1890.gitdcef540-1.fc45.src.rpm"
+          "sourcerpm": "hyprland-plugins-git-0.1^1896.gitdcef540-1.fc45.src.rpm"
         },
         "hyprland-plugins.x86_64": {
-          "buildtime": "1798041826",
-          "evr": "0.1^1128.git2e03a09-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugins-0.1^1128.git2e03a09-1.fc45.x86_64.rpm",
+          "buildtime": "1798301690",
+          "evr": "0.1^1129.git2e03a09-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-plugins-0.1^1129.git2e03a09-1.fc45.x86_64.rpm",
           "size": "6641",
-          "sourcerpm": "hyprland-plugins-0.1^1128.git2e03a09-1.fc45.src.rpm"
+          "sourcerpm": "hyprland-plugins-0.1^1129.git2e03a09-1.fc45.src.rpm"
         },
         "hyprland-protocols-devel.noarch": {
           "buildtime": "1792610553",
@@ -1649,18 +1652,18 @@
           "sourcerpm": "hyprland-qt-support-0.1.0-13.fc45.src.rpm"
         },
         "hyprland-uwsm.x86_64": {
-          "buildtime": "1798040124",
-          "evr": "0.57.2-4.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-uwsm-0.57.2-4.fc45.x86_64.rpm",
-          "size": "7084",
-          "sourcerpm": "hyprland-0.57.2-4.fc45.src.rpm"
+          "buildtime": "1798298649",
+          "evr": "0.57.2-5.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-uwsm-0.57.2-5.fc45.x86_64.rpm",
+          "size": "7076",
+          "sourcerpm": "hyprland-0.57.2-5.fc45.src.rpm"
         },
         "hyprland.x86_64": {
-          "buildtime": "1798040124",
-          "evr": "0.57.2-4.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-0.57.2-4.fc45.x86_64.rpm",
-          "size": "52904478",
-          "sourcerpm": "hyprland-0.57.2-4.fc45.src.rpm"
+          "buildtime": "1798298649",
+          "evr": "0.57.2-5.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprland-0.57.2-5.fc45.x86_64.rpm",
+          "size": "52905450",
+          "sourcerpm": "hyprland-0.57.2-5.fc45.src.rpm"
         },
         "hyprlang-devel.x86_64": {
           "buildtime": "1784370769",
@@ -1677,11 +1680,11 @@
           "sourcerpm": "hyprlang-0.6.8-4.fc45.src.rpm"
         },
         "hyprlauncher.x86_64": {
-          "buildtime": "1797777970",
-          "evr": "0.1.8-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprlauncher-0.1.8-1.fc45.x86_64.rpm",
-          "size": "201998",
-          "sourcerpm": "hyprlauncher-0.1.8-1.fc45.src.rpm"
+          "buildtime": "1798298586",
+          "evr": "0.1.8-2.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprlauncher-0.1.8-2.fc45.x86_64.rpm",
+          "size": "201985",
+          "sourcerpm": "hyprlauncher-0.1.8-2.fc45.src.rpm"
         },
         "hyprlock.x86_64": {
           "buildtime": "1798038879",
@@ -1698,11 +1701,11 @@
           "sourcerpm": "hyprmod-0.7.0-1.fc45.src.rpm"
         },
         "hyprpaper.x86_64": {
-          "buildtime": "1798040138",
-          "evr": "0.8.5-5.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprpaper-0.8.5-5.fc45.x86_64.rpm",
-          "size": "175946",
-          "sourcerpm": "hyprpaper-0.8.5-5.fc45.src.rpm"
+          "buildtime": "1798298608",
+          "evr": "0.8.5-6.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprpaper-0.8.5-6.fc45.x86_64.rpm",
+          "size": "175970",
+          "sourcerpm": "hyprpaper-0.8.5-6.fc45.src.rpm"
         },
         "hyprpicker.x86_64": {
           "buildtime": "1793558030",
@@ -1712,25 +1715,25 @@
           "sourcerpm": "hyprpicker-0.4.8-1.fc45.src.rpm"
         },
         "hyprpolkitagent.x86_64": {
-          "buildtime": "1798040100",
-          "evr": "0.2.0-6.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprpolkitagent-0.2.0-6.fc45.x86_64.rpm",
-          "size": "138390",
-          "sourcerpm": "hyprpolkitagent-0.2.0-6.fc45.src.rpm"
+          "buildtime": "1798435560",
+          "evr": "0.2.0-8.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprpolkitagent-0.2.0-8.fc45.x86_64.rpm",
+          "size": "138421",
+          "sourcerpm": "hyprpolkitagent-0.2.0-8.fc45.src.rpm"
         },
         "hyprprop.noarch": {
-          "buildtime": "1797458047",
-          "evr": "0.1^92.git3af3395-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprprop-0.1^92.git3af3395-1.fc45.noarch.rpm",
-          "size": "9396",
-          "sourcerpm": "hyprland-contrib-0.1^92.git3af3395-1.fc45.src.rpm"
+          "buildtime": "1798836803",
+          "evr": "0.1^94.git1938a7b-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprprop-0.1^94.git1938a7b-1.fc45.noarch.rpm",
+          "size": "9393",
+          "sourcerpm": "hyprland-contrib-0.1^94.git1938a7b-1.fc45.src.rpm"
         },
         "hyprpwcenter.x86_64": {
-          "buildtime": "1796583154",
-          "evr": "0.1.2-7.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprpwcenter-0.1.2-7.fc45.x86_64.rpm",
-          "size": "187913",
-          "sourcerpm": "hyprpwcenter-0.1.2-7.fc45.src.rpm"
+          "buildtime": "1798298609",
+          "evr": "0.1.2-8.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprpwcenter-0.1.2-8.fc45.x86_64.rpm",
+          "size": "187870",
+          "sourcerpm": "hyprpwcenter-0.1.2-8.fc45.src.rpm"
         },
         "hyprqt6engine.x86_64": {
           "buildtime": "1797138835",
@@ -1740,11 +1743,11 @@
           "sourcerpm": "hyprqt6engine-0.1.0-13.fc45.src.rpm"
         },
         "hyprscreenshot.x86_64": {
-          "buildtime": "1796621791",
-          "evr": "0.1.0-1.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprscreenshot-0.1.0-1.fc45.x86_64.rpm",
-          "size": "238248",
-          "sourcerpm": "hyprscreenshot-0.1.0-1.fc45.src.rpm"
+          "buildtime": "1798298606",
+          "evr": "0.1.1-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprscreenshot-0.1.1-1.fc45.x86_64.rpm",
+          "size": "246958",
+          "sourcerpm": "hyprscreenshot-0.1.1-1.fc45.src.rpm"
         },
         "hyprshot.noarch": {
           "buildtime": "1772742015",
@@ -1754,11 +1757,11 @@
           "sourcerpm": "hyprshot-1.3.0-2.fc45.src.rpm"
         },
         "hyprshutdown.x86_64": {
-          "buildtime": "1796583114",
-          "evr": "0.1.2-3.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprshutdown-0.1.2-3.fc45.x86_64.rpm",
-          "size": "169001",
-          "sourcerpm": "hyprshutdown-0.1.2-3.fc45.src.rpm"
+          "buildtime": "1798298552",
+          "evr": "0.1.2-4.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprshutdown-0.1.2-4.fc45.x86_64.rpm",
+          "size": "168774",
+          "sourcerpm": "hyprshutdown-0.1.2-4.fc45.src.rpm"
         },
         "hyprsunset.x86_64": {
           "buildtime": "1784371932",
@@ -1768,39 +1771,39 @@
           "sourcerpm": "hyprsunset-0.4.0-2.fc45.src.rpm"
         },
         "hyprsysteminfo.x86_64": {
-          "buildtime": "1796583116",
-          "evr": "0.2.0-8.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprsysteminfo-0.2.0-8.fc45.x86_64.rpm",
-          "size": "142728",
-          "sourcerpm": "hyprsysteminfo-0.2.0-8.fc45.src.rpm"
+          "buildtime": "1798298554",
+          "evr": "0.2.0-9.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprsysteminfo-0.2.0-9.fc45.x86_64.rpm",
+          "size": "142737",
+          "sourcerpm": "hyprsysteminfo-0.2.0-9.fc45.src.rpm"
         },
         "hyprtoolkit-devel.x86_64": {
-          "buildtime": "1798039702",
-          "evr": "0.8.0-2.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-devel-0.8.0-2.fc45.x86_64.rpm",
-          "size": "32803",
-          "sourcerpm": "hyprtoolkit-0.8.0-2.fc45.src.rpm"
+          "buildtime": "1798298053",
+          "evr": "0.9.0-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-devel-0.9.0-1.fc45.x86_64.rpm",
+          "size": "34285",
+          "sourcerpm": "hyprtoolkit-0.9.0-1.fc45.src.rpm"
         },
         "hyprtoolkit-lua-devel.x86_64": {
-          "buildtime": "1796744045",
-          "evr": "0.1.0-2.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-lua-devel-0.1.0-2.fc45.x86_64.rpm",
-          "size": "9520",
-          "sourcerpm": "hyprtoolkit-lua-0.1.0-2.fc45.src.rpm"
+          "buildtime": "1798298653",
+          "evr": "0.1.0-3.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-lua-devel-0.1.0-3.fc45.x86_64.rpm",
+          "size": "9528",
+          "sourcerpm": "hyprtoolkit-lua-0.1.0-3.fc45.src.rpm"
         },
         "hyprtoolkit-lua.x86_64": {
-          "buildtime": "1796744045",
-          "evr": "0.1.0-2.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-lua-0.1.0-2.fc45.x86_64.rpm",
-          "size": "205371",
-          "sourcerpm": "hyprtoolkit-lua-0.1.0-2.fc45.src.rpm"
+          "buildtime": "1798298653",
+          "evr": "0.1.0-3.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-lua-0.1.0-3.fc45.x86_64.rpm",
+          "size": "205391",
+          "sourcerpm": "hyprtoolkit-lua-0.1.0-3.fc45.src.rpm"
         },
         "hyprtoolkit.x86_64": {
-          "buildtime": "1798039702",
-          "evr": "0.8.0-2.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-0.8.0-2.fc45.x86_64.rpm",
-          "size": "657948",
-          "sourcerpm": "hyprtoolkit-0.8.0-2.fc45.src.rpm"
+          "buildtime": "1798298053",
+          "evr": "0.9.0-1.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/h/hyprtoolkit-0.9.0-1.fc45.x86_64.rpm",
+          "size": "681394",
+          "sourcerpm": "hyprtoolkit-0.9.0-1.fc45.src.rpm"
         },
         "hyprutils-devel.x86_64": {
           "buildtime": "1796654543",
@@ -1873,11 +1876,11 @@
           "sourcerpm": "xcur2png-0.7.1-2.fc45.src.rpm"
         },
         "xdg-desktop-portal-hyprland.x86_64": {
-          "buildtime": "1796583134",
-          "evr": "1:1.5.0-3.fc45",
-          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/x/xdg-desktop-portal-hyprland-1.5.0-3.fc45.x86_64.rpm",
-          "size": "466951",
-          "sourcerpm": "xdg-desktop-portal-hyprland-1.5.0-3.fc45.src.rpm"
+          "buildtime": "1798298623",
+          "evr": "1:1.5.0-4.fc45",
+          "location": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-45-x86_64/Packages/x/xdg-desktop-portal-hyprland-1.5.0-4.fc45.x86_64.rpm",
+          "size": "466943",
+          "sourcerpm": "xdg-desktop-portal-hyprland-1.5.0-4.fc45.src.rpm"
         }
       },
       "settings": {
@@ -1962,11 +1965,11 @@
       },
       "packages": {
         "chatgpt.x86_64": {
-          "buildtime": "1797984906",
-          "evr": "26.1218.51550-1",
-          "location": "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/x86_64/chatgpt-26.1218.51550-1.x86_64.rpm",
-          "size": "594045709",
-          "sourcerpm": "chatgpt-26.1218.51550-1.src.rpm"
+          "buildtime": "1798838155",
+          "evr": "26.1218.151242-1",
+          "location": "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/x86_64/chatgpt-26.1218.151242-1.x86_64.rpm",
+          "size": "594033569",
+          "sourcerpm": "chatgpt-26.1218.151242-1.src.rpm"
         }
       },
       "settings": {
